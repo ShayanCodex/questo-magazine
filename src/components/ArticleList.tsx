@@ -1,8 +1,9 @@
-import { Fragment } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { ArticleData } from '../lib/types';
 import { useLanguage } from '../lib/lang-context';
 import { formatDate, calculateReadingTime } from '../lib/content';
+import { translateCardsBatch } from '../lib/translate';
 import { getArticleCategory, getCategoryShortName, getCategoryName, getSubcategoryName, formatTopicName } from '../lib/categories';
 import { ArticleViewCount } from './ArticleViewCount';
 import { BookmarkButton } from './BookmarkButton';
@@ -16,8 +17,23 @@ export interface ArticleListProps {
   className?: string;
 }
 
-export function ArticleList({ articles, emptyMessage, className }: ArticleListProps) {
+export function ArticleList({ articles: rawArticles, emptyMessage, className }: ArticleListProps) {
   const { language, t, localePath } = useLanguage();
+  const [articles, setArticles] = useState<ArticleData[]>(rawArticles);
+
+  useEffect(() => {
+    setArticles(rawArticles);
+    if (language.code === 'en' || rawArticles.length === 0) return;
+    let active = true;
+    translateCardsBatch(rawArticles, language.code)
+      .then((translated) => {
+        if (active) setArticles(translated);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [rawArticles, language.code]);
 
   if (articles.length === 0) {
     return (

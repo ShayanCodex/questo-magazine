@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useLoaderData, Link } from 'react-router-dom';
+import { useLoaderData, useParams, useLocation, Link } from 'react-router-dom';
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -9,7 +9,15 @@ import {
 } from '@heroicons/react/24/outline';
 import type { ArticleData, BreadcrumbItem } from '../lib/types';
 import { useLanguage } from '../lib/lang-context';
-import { formatDate, calculateReadingTime } from '../lib/content';
+import {
+  formatDate,
+  calculateReadingTime,
+  loadArticle,
+  loadArticleCards,
+  getAvailableRealLanguages,
+} from '../lib/content';
+import { translateArticleOnDemand } from '../lib/translate';
+import { NotFound } from './NotFound';
 import { getArticleCategory, getCategoryShortName, getCategoryName, getSubcategoryName, formatTopicName } from '../lib/categories';
 import { getAuthorByName, authorNameToSlug } from '../data/authors';
 import { createBreadcrumbJsonLd } from '../lib/breadcrumbs';
@@ -36,8 +44,110 @@ interface ArticleLoaderData {
 }
 
 export function Article() {
-  const { article, relatedArticles = [], availableLanguages, pathname } = useLoaderData() as ArticleLoaderData;
+  const loaderData = useLoaderData() as ArticleLoaderData | null | undefined;
+  const { slug } = useParams<{ slug: string }>();
+  const location = useLocation();
   const { language, t, localePath } = useLanguage();
+
+  const [rawArticle, setRawArticle] = useState<ArticleData | null>(loaderData?.article ?? null);
+  const [relatedArticles, setRelatedArticles] = useState<ArticleData[]>(loaderData?.relatedArticles ?? []);
+  const [availableLanguages, setAvailableLanguages] = useState<string[]>(
+    loaderData?.availableLanguages ?? (slug ? getAvailableRealLanguages(slug) : ['en']),
+  );
+  const [isLoadingArticle, setIsLoadingArticle] = useState<boolean>(!loaderData?.article);
+  const pathname = loaderData?.pathname ?? location.pathname;
+
+  const [article, setArticle] = useState<ArticleData | null>(loaderData?.article ?? null);
+  const [isTranslating, setIsTranslating] = useState(false);
+
+  // Sync from loaderData when navigating to a pre-rendered route, or fetch client-side for non-prerendered routes
+  useEffect(() => {
+    if (loaderData?.article && loaderData.article.slug === slug) {
+      setRawArticle(loaderData.article);
+      setRelatedArticles(loaderData.relatedArticles ?? []);
+      setAvailableLanguages(loaderData.availableLanguages ?? getAvailableRealLanguages(loaderData.article.slug));
+      setIsLoadingArticle(false);
+      return;
+    }
+    if (!slug) {
+      setRawArticle(null);
+      setIsLoadingArticle(false);
+      return;
+    }
+
+    let active = true;
+    setIsLoadingArticle(true);
+    Promise.all([loadArticle(slug, language.code), loadArticleCards(language.code)])
+      .then(([loaded, allArticles]) => {
+        if (!active) return;
+        if (!loaded) {
+          setRawArticle(null);
+          setIsLoadingArticle(false);
+          return;
+        }
+        const articleCatId = getArticleCategory(loaded).category.id;
+        const sortedCandidates = allArticles
+          .filter((a) => a.slug !== slug && a.image !== loaded.image)
+          .sort((a, b) => {
+            const aSameCat = getArticleCategory(a).category.id === articleCatId;
+            const bSameCat = getArticleCategory(b).category.id === articleCatId;
+            if (aSameCat && !bSameCat) return -1;
+            if (!aSameCat && bSameCat) return 1;
+            return new Date(b.date).getTime() - new Date(a.date).getTime();
+          });
+        const seenImages = new Set<string>();
+        if (loaded.image) seenImages.add(loaded.image);
+        const related: ArticleData[] = [];
+        for (const cand of sortedCandidates) {
+          if (related.length >= 3) break;
+          if (cand.image && seenImages.has(cand.image)) continue;
+          if (cand.image) seenImages.add(cand.image);
+          related.push(cand);
+        }
+        setRawArticle(loaded);
+        setRelatedArticles(related);
+        setAvailableLanguages(getAvailableRealLanguages(slug));
+        setIsLoadingArticle(false);
+      })
+      .catch(() => {
+        if (active) {
+          setRawArticle(null);
+          setIsLoadingArticle(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [loaderData, slug, language.code]);
+
+  useEffect(() => {
+    if (!rawArticle) {
+      setArticle(null);
+      setIsTranslating(false);
+      return;
+    }
+    setArticle(rawArticle);
+    if (language.code === 'en' || !rawArticle.isFallback) {
+      setIsTranslating(false);
+      return;
+    }
+    let active = true;
+    setIsTranslating(true);
+    translateArticleOnDemand(rawArticle, language.code)
+      .then((translated) => {
+        if (active) {
+          setArticle(translated);
+          setIsTranslating(false);
+        }
+      })
+      .catch(() => {
+        if (active) setIsTranslating(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [rawArticle, language.code]);
 
   const [fontSize, setFontSize] = useState<'sm' | 'base' | 'lg'>('base');
   const [copied, setCopied] = useState(false);
@@ -76,6 +186,21 @@ export function Article() {
       }
     }
   };
+
+  if (isLoadingArticle) {
+    return (
+      <div className="max-w-4xl mx-auto py-16 space-y-6 animate-pulse">
+        <div className="h-4 w-48 bg-editorial-surface-subtle rounded" />
+        <div className="h-10 w-3/4 bg-editorial-surface-subtle rounded" />
+        <div className="h-5 w-full bg-editorial-surface-subtle rounded" />
+        <div className="h-64 w-full bg-editorial-surface-subtle rounded" />
+      </div>
+    );
+  }
+
+  if (!article) {
+    return <NotFound />;
+  }
 
   const formattedDate = formatDate(article.date, language.code);
   const formattedUpdated = article.updated
@@ -144,16 +269,26 @@ export function Article() {
           <header className="space-y-6">
             <Breadcrumbs items={breadcrumbs} />
 
-            {/* Fallback Notice for untranslated articles */}
-            {article.isFallback && (
+            {/* Fallback / Live Translation Notice */}
+            {(isTranslating || article.isFallback) && (
               <div
                 role="status"
                 className="p-4 rounded-sm border border-editorial-border bg-editorial-surface-subtle text-editorial-text text-sm font-sans"
               >
                 <p className="font-semibold text-editorial-text mb-0.5">
-                  {language.code === 'ur' ? 'ترجمے کا نوٹ' : language.code === 'ar' ? 'إشعار الترجمة' : 'Translation Notice'}
+                  {isTranslating
+                    ? language.code === 'ur'
+                      ? 'مضمون کا ترجمہ ہو رہا ہے...'
+                      : language.code === 'ar'
+                        ? 'جارٍ ترجمة المقال...'
+                        : 'Translating article...'
+                    : language.code === 'ur'
+                      ? 'ترجمے کا نوٹ'
+                      : language.code === 'ar'
+                        ? 'إشعار الترجمة'
+                        : 'Translation Notice'}
                 </p>
-                <p className="text-editorial-muted">{t.fallbackNotice}</p>
+                {!isTranslating && <p className="text-editorial-muted">{t.fallbackNotice}</p>}
               </div>
             )}
 
