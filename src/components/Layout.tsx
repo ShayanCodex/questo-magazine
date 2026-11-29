@@ -10,6 +10,7 @@ import {
   CheckIcon,
   BookmarkIcon,
   ArrowRightIcon,
+  ChevronUpIcon,
 } from '@heroicons/react/24/outline';
 import type { SearchItem } from '../lib/types';
 import { useLanguage } from '../lib/lang-context';
@@ -45,6 +46,7 @@ export function Layout({ tags = [], searchIndex = [] }: LayoutProps) {
   const [lazySearchIndex, setLazySearchIndex] = useState<SearchItem[]>(searchIndex);
   const [navVisible, setNavVisible] = useState(true);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [showScrollTop, setShowScrollTop] = useState(false);
   const lastScrollY = useRef(0);
   const langDropdownRef = useRef<HTMLDivElement>(null);
 
@@ -123,6 +125,7 @@ export function Layout({ tags = [], searchIndex = [] }: LayoutProps) {
           }
 
           lastScrollY.current = currentScrollY;
+          setShowScrollTop(currentScrollY > 400);
           ticking = false;
         });
 
@@ -535,8 +538,6 @@ export function Layout({ tags = [], searchIndex = [] }: LayoutProps) {
             <div className="flex flex-wrap items-center gap-4">
               <span>&copy; 2026 {siteConfig.name} Publishing Group. {t.allRightsReserved || 'All rights reserved.'}</span>
               <span>•</span>
-              <span>{t.zeroTracker || 'Zero-Tracker Architecture'}</span>
-              <span>•</span>
               <Link
                 to={localePath('/terms')}
                 className="hover:text-editorial-text underline underline-offset-2 transition-colors"
@@ -861,6 +862,20 @@ export function Layout({ tags = [], searchIndex = [] }: LayoutProps) {
           />
         </Suspense>
       )}
+
+      {/* Scroll to Top Button - bottom right, visible only after scrolling down */}
+      <button
+        type="button"
+        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        aria-label="Scroll to top"
+        className={`fixed bottom-6 end-6 z-50 h-11 w-11 rounded-full bg-editorial-text text-editorial-bg shadow-lg flex items-center justify-center transition-all duration-300 cursor-pointer hover:scale-110 active:scale-95 ${
+          showScrollTop
+            ? 'opacity-100 translate-y-0 pointer-events-auto'
+            : 'opacity-0 translate-y-4 pointer-events-none'
+        }`}
+      >
+        <ChevronUpIcon className="h-5 w-5" />
+      </button>
     </div>
   );
 }
