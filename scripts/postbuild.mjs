@@ -578,7 +578,7 @@ Sitemap: ${cleanUrl(baseUrl, 'sitemap.xml')}
   }));
 
   for (const cat of categories) {
-    const catArticles = articles.filter((a) => a.category === cat.id).slice(0, 100);
+    const catArticles = articles.filter((a) => a.category === cat.id).slice(0, 30);
     const catRss = generateRssFeed(
       catArticles,
       `${siteConfig.name} — ${cat.name}`,
