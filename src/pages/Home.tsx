@@ -1,6 +1,6 @@
-import { useMemo } from 'react';
+import { useMemo, useRef, useState, useEffect, useCallback } from 'react';
 import { useLoaderData, Link } from 'react-router-dom';
-import { DocumentTextIcon, ArrowRightIcon } from '@heroicons/react/24/outline';
+import { DocumentTextIcon, ArrowRightIcon, ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import type { ArticleData } from '../lib/types';
 import { useLanguage } from '../lib/lang-context';
 import { siteConfig } from '../lib/site';
@@ -116,6 +116,32 @@ export function Home() {
     [articles]
   );
 
+  const browseScrollRef = useRef<HTMLDivElement>(null);
+  const [canScrollBrowseLeft, setCanScrollBrowseLeft] = useState(false);
+  const [canScrollBrowseRight, setCanScrollBrowseRight] = useState(true);
+
+  const checkBrowseScroll = useCallback(() => {
+    const el = browseScrollRef.current;
+    if (!el) return;
+    setCanScrollBrowseLeft(el.scrollLeft > 4);
+    setCanScrollBrowseRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }, []);
+
+  const scrollBrowse = (direction: 'left' | 'right') => {
+    const el = browseScrollRef.current;
+    if (!el) return;
+    el.scrollBy({
+      left: direction === 'left' ? -260 : 260,
+      behavior: 'smooth',
+    });
+  };
+
+  useEffect(() => {
+    checkBrowseScroll();
+    window.addEventListener('resize', checkBrowseScroll);
+    return () => window.removeEventListener('resize', checkBrowseScroll);
+  }, [checkBrowseScroll]);
+
   const sliderArticles = sections.sliderArticles.length > 0 ? sections.sliderArticles : articles.slice(0, 4);
   const heroArticle = sections.heroArticle || articles[0];
   const secondaryArticles = sections.secondaryArticles;
@@ -224,37 +250,70 @@ export function Home() {
         {/* 3. Awwwards Featured Showcase Slider */}
         <FeaturedShowcaseSlider articles={sliderArticles} />
 
-        {/* 3b. Simple, Clean & Thin Browse Disciplines Bar */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-2 border-b border-editorial-border text-xs font-sans">
-          <div className="flex items-center gap-1.5 text-editorial-text font-bold text-xs shrink-0 me-1">
+        {/* 3b. Responsive Browse Disciplines Bar with Left/Right Scroll Arrows */}
+        <div className="relative flex items-center gap-2 py-2 border-b border-editorial-border text-xs font-sans">
+          <div className="flex items-center gap-1.5 text-editorial-text font-bold text-xs shrink-0">
             <span className="w-1.5 h-1.5 rounded-full bg-editorial-text" />
             <span>{t.browse || 'Browse'}:</span>
           </div>
-          {CATEGORIES.map((cat) => {
-            const count = categoryCounts.get(cat.id) || 0;
-            return (
+
+          <div className="relative flex-1 min-w-0 flex items-center">
+            <button
+              type="button"
+              onClick={() => scrollBrowse('left')}
+              disabled={!canScrollBrowseLeft}
+              aria-label="Scroll categories left"
+              className={`absolute left-0 top-1/2 -translate-y-1/2 z-10 h-6 w-6 rounded-full border border-editorial-border bg-editorial-surface text-editorial-text shadow-sm flex items-center justify-center transition-all cursor-pointer hover:bg-editorial-surface-hover hover:border-editorial-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-editorial-text ${
+                !canScrollBrowseLeft ? 'opacity-0 pointer-events-none' : 'opacity-100'
+              }`}
+            >
+              <ChevronLeftIcon className="h-3.5 w-3.5 shrink-0 stroke-[2.2]" />
+            </button>
+
+            <div
+              ref={browseScrollRef}
+              onScroll={checkBrowseScroll}
+              className="flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth ps-1 pe-8 w-full"
+            >
+              {CATEGORIES.map((cat) => {
+                const count = categoryCounts.get(cat.id) || 0;
+                return (
+                  <Link
+                    key={cat.id}
+                    to={localePath(`/articles?category=${cat.id}`)}
+                    className="px-3.5 py-1 rounded-full border border-editorial-border bg-editorial-surface hover:border-editorial-text hover:bg-editorial-text hover:text-editorial-bg text-editorial-text font-medium text-xs transition-all shrink-0 flex items-center gap-1.5 shadow-2xs group/pill"
+                  >
+                    <span>{getCategoryShortName(cat.id, language.code)}</span>
+                    {count > 0 && (
+                      <span className="text-[10px] opacity-60 group-hover/pill:opacity-90 font-sans font-medium">
+                        ({count})
+                      </span>
+                    )}
+                    <ArrowRightIcon className="h-2.5 w-2.5 rtl:rotate-180 opacity-50 group-hover/pill:translate-x-0.5 rtl:group-hover/pill:-translate-x-0.5 transition-transform" />
+                  </Link>
+                );
+              })}
               <Link
-                key={cat.id}
-                to={localePath(`/articles?category=${cat.id}`)}
-                className="px-3.5 py-1 rounded-full border border-editorial-border bg-editorial-surface hover:border-editorial-text hover:bg-editorial-text hover:text-editorial-bg text-editorial-text font-medium text-xs transition-all shrink-0 flex items-center gap-1.5 shadow-2xs group/pill"
+                to={localePath('/categories')}
+                className="px-3.5 py-1 rounded-full text-editorial-muted hover:text-editorial-text hover:bg-editorial-surface-hover border border-editorial-border hover:border-editorial-text shrink-0 text-xs font-medium transition-all flex items-center gap-1.5 whitespace-nowrap group"
               >
-                <span>{getCategoryShortName(cat.id, language.code)}</span>
-                {count > 0 && (
-                  <span className="text-[10px] opacity-60 group-hover/pill:opacity-90 font-sans font-medium">
-                    ({count})
-                  </span>
-                )}
-                <ArrowRightIcon className="h-2.5 w-2.5 rtl:rotate-180 opacity-50 group-hover/pill:translate-x-0.5 rtl:group-hover/pill:-translate-x-0.5 transition-transform" />
+                <span>{t.allCategoriesAtoZ || (language.code === 'ur' ? 'تمام زمرہ جات (الف تا ے)' : language.code === 'ar' ? 'جميع التصنيفات (أ - ي)' : 'All Categories (A–Z)')}</span>
+                <ArrowRightIcon className="h-3 w-3 rtl:rotate-180 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
               </Link>
-            );
-          })}
-          <Link
-            to={localePath('/categories')}
-            className="px-3.5 py-1 rounded-full text-editorial-muted hover:text-editorial-text hover:bg-editorial-surface-hover border border-editorial-border hover:border-editorial-text ms-auto shrink-0 text-xs font-medium transition-all flex items-center gap-1.5 whitespace-nowrap group"
-          >
-            <span>{t.allCategoriesAtoZ || (language.code === 'ur' ? 'تمام زمرہ جات (الف تا ے)' : language.code === 'ar' ? 'جميع التصنيفات (أ - ي)' : 'All Categories (A–Z)')}</span>
-            <ArrowRightIcon className="h-3 w-3 rtl:rotate-180 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
-          </Link>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => scrollBrowse('right')}
+              disabled={!canScrollBrowseRight}
+              aria-label="Scroll categories right"
+              className={`absolute right-0 top-1/2 -translate-y-1/2 z-10 h-6 w-6 rounded-full border border-editorial-border bg-editorial-surface text-editorial-text shadow-sm flex items-center justify-center transition-all cursor-pointer hover:bg-editorial-surface-hover hover:border-editorial-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-editorial-text ${
+                !canScrollBrowseRight ? 'opacity-0 pointer-events-none' : 'opacity-100'
+              }`}
+            >
+              <ChevronRightIcon className="h-3.5 w-3.5 shrink-0 stroke-[2.2]" />
+            </button>
+          </div>
         </div>
       </div>
 
