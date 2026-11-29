@@ -14,8 +14,10 @@ import { Seo } from '../components/Seo';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { ArticleList } from '../components/ArticleList';
 import { Pagination } from '../components/Pagination';
+import { NewsletterBox } from '../components/NewsletterBox';
 import { cn } from '../lib/utils';
 import {
+  CATEGORIES,
   type Category,
   getArticleCategory,
   getCategoryName,
@@ -410,6 +412,26 @@ export function CategoryDetail() {
           </div>
         )}
       </section>
+
+      {/* Cross-Discipline Hub Discovery */}
+      <section aria-label="Explore other disciplines" className="pt-4 border-t border-editorial-border space-y-4">
+        <h2 className="text-xs font-sans font-semibold uppercase tracking-widest text-editorial-muted">
+          {t.disciplines || 'Explore Other Disciplines'}
+        </h2>
+        <div className="flex flex-wrap gap-2">
+          {CATEGORIES.filter((c) => c.id !== category.id).slice(0, 8).map((c) => (
+            <Link
+              key={c.id}
+              to={localePath(`/categories/${c.id}`)}
+              className="px-3.5 py-1.5 rounded-full text-xs font-sans font-medium border border-editorial-border bg-editorial-surface hover:border-editorial-text text-editorial-text transition-colors"
+            >
+              {getCategoryName(c.id, language.code)}
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <NewsletterBox />
     </div>
   );
 }
