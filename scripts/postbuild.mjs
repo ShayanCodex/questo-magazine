@@ -590,7 +590,36 @@ Sitemap: ${cleanUrl(baseUrl, 'sitemap.xml')}
     console.log(`✓ Generated category feed (${catArticles.length} items): dist/feeds/${cat.id}.xml`);
   }
 
-  // 7. Ensure Cloudflare Pages static manifests are copied into dist/
+  // 7. Generate neutral SPA fallback shell (dist/200.html) without Home SSR DOM to prevent hydration mismatch on dynamic routes
+  const distIndexPath = path.join(distDir, 'index.html');
+  if (fs.existsSync(distIndexPath)) {
+    const indexHtml = fs.readFileSync(distIndexPath, 'utf8');
+    const styleTags = (indexHtml.match(/<link[^>]+rel="stylesheet"[^>]*>/gi) || []).join('\n    ');
+    const modulePreloads = (indexHtml.match(/<link[^>]+rel="modulepreload"[^>]*>/gi) || []).join('\n    ');
+    const entryScripts = (indexHtml.match(/<script[^>]+type="module"[^>]*><\/script>/gi) || []).join('\n    ');
+    const spaShell = `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600;1,700&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script>(function(){try{var s=localStorage.getItem('questo-theme');var d=s==='dark'||(!s&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+    ${styleTags}
+    ${modulePreloads}
+  </head>
+  <body class="bg-editorial-bg text-editorial-text antialiased selection:bg-editorial-text selection:text-editorial-bg transition-colors">
+    <div id="root"></div>
+    ${entryScripts}
+  </body>
+</html>`;
+    fs.writeFileSync(path.join(distDir, '200.html'), spaShell, 'utf8');
+    console.log('✓ Generated neutral SPA fallback shell: dist/200.html');
+  }
+
+  // 8. Ensure Cloudflare Pages static manifests are copied into dist/
   const cfFiles = ['_headers', '_redirects', '_routes.json'];
   for (const cf of cfFiles) {
     const pubFile = path.join(publicDir, cf);
@@ -600,7 +629,7 @@ Sitemap: ${cleanUrl(baseUrl, 'sitemap.xml')}
     }
   }
 
-  // 8. Run Enterprise Build Output & Technical SEO Audit
+  // 9. Run Enterprise Build Output & Technical SEO Audit
   auditBuildOutput();
 }
 

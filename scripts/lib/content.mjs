@@ -237,11 +237,23 @@ export function getIncludedRoutes() {
     routes.push(`/authors/${authorSlug}`);
   }
 
-  // Scalable SSG Indexation: Pre-render 40 newest flagship articles directly as HTML
-  // Keeping total dist/ compact (under 50 MB and ~100 HTML files)
+  // Scalable SSG Indexation: Pre-render original flagship essays + 8 newest articles directly as HTML
+  // Keeping total dist/ compact (under 50 MB and ~80 HTML files)
+  const FLAGSHIP_SLUGS = [
+    'the-geometry-of-silence',
+    'the-grid-as-an-instrument',
+    'the-poetics-of-concrete',
+    'building-static-multilingual-publishing',
+    'the-death-of-the-card-grid',
+    'pure-functional-simplicity',
+    'craft-over-convenience',
+  ];
+  for (const slug of FLAGSHIP_SLUGS) {
+    routes.push(`/articles/${slug}`);
+  }
   const allBaseArticles = getAllArticles()
     .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
-    .slice(0, 10);
+    .slice(0, 8);
   for (const art of allBaseArticles) {
     routes.push(`/articles/${art.slug}`);
   }
