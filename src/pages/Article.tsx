@@ -512,6 +512,26 @@ export function Article() {
           {/* Executive Summary / Key Takeaways Box */}
           <ArticleTakeaways article={article} />
 
+          {/* Transparent YMYL Informational Scope Notice (Health / Finance / Crypto) */}
+          {['health', 'fitness', 'finance', 'crypto'].includes(category.id) && (
+            <aside
+              aria-label="Editorial scope notice"
+              className="p-4 rounded-xl border border-editorial-border bg-editorial-surface-subtle/50 text-xs sm:text-sm font-sans text-editorial-muted leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+            >
+              <span>
+                {category.id === 'health' || category.id === 'fitness'
+                  ? 'Informational Notice: This article is for general educational reading only and does not constitute medical diagnosis or clinical advice.'
+                  : 'Informational Notice: This article is for general educational analysis only and does not constitute personalized financial or investment advice.'}
+              </span>
+              <Link
+                to={localePath('/editorial-policy')}
+                className="text-editorial-text font-medium underline underline-offset-4 hover:text-accent shrink-0"
+              >
+                Editorial Standards
+              </Link>
+            </aside>
+          )}
+
           {/* Main Prose Content with Dynamic Font Sizing (Full width matching Key Takeaways section!) */}
           <div
             className={cn(
@@ -529,6 +549,32 @@ export function Article() {
 
           {/* Article Footer */}
           <footer className="pt-8 border-t border-editorial-border space-y-8">
+            {article.references && article.references.length > 0 && (
+              <section aria-label="References and sources" className="p-5 rounded-xl border border-editorial-border bg-editorial-surface-subtle/40 space-y-2.5">
+                <h3 className="text-xs font-sans font-semibold uppercase tracking-widest text-editorial-muted">
+                  References & Sources
+                </h3>
+                <ol className="list-decimal list-inside space-y-1.5 text-sm font-sans text-editorial-text">
+                  {article.references.map((ref, idx) => (
+                    <li key={idx}>
+                      {ref.url ? (
+                        <a
+                          href={ref.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="underline underline-offset-4 hover:text-accent transition-colors"
+                        >
+                          {ref.label}
+                        </a>
+                      ) : (
+                        <span>{ref.label}</span>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+
             <NewsletterBox />
 
             {/* Tags / Topics (Clean Poppins pills without '#' symbol) */}
@@ -557,17 +603,25 @@ export function Article() {
                 <span>{t.backToArticles}</span>
               </Link>
 
-              {githubEditUrl && (
-                <a
-                  href={githubEditUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-editorial-muted hover:text-accent transition-colors"
+              <div className="flex items-center gap-4">
+                <Link
+                  to={localePath('/editorial-policy')}
+                  className="text-editorial-muted hover:text-accent transition-colors"
                 >
-                  <PencilSquareIcon className="h-4 w-4" />
-                  <span>{t.editOnGitHub}</span>
-                </a>
-              )}
+                  Editorial Policy & Corrections
+                </Link>
+                {githubEditUrl && (
+                  <a
+                    href={githubEditUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-editorial-muted hover:text-accent transition-colors"
+                  >
+                    <PencilSquareIcon className="h-4 w-4" />
+                    <span>{t.editOnGitHub}</span>
+                  </a>
+                )}
+              </div>
             </div>
           </footer>
 

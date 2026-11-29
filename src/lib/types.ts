@@ -60,6 +60,7 @@ export interface ArticleData {
   featured?: boolean;
   sourceHash?: string;
   isFallback?: boolean; // Set true when serving English fallback on untranslated route
+  references?: { label: string; url?: string }[];
 }
 
 export interface SearchItem {
