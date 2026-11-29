@@ -251,16 +251,28 @@ export function getIncludedRoutes() {
   for (const slug of FLAGSHIP_SLUGS) {
     routes.push(`/articles/${slug}`);
   }
+  const HIGH_RPM_CATEGORIES = new Set(['finance', 'technology', 'software', 'health']);
+  const flagshipSet = new Set(FLAGSHIP_SLUGS);
   const allBaseArticles = getAllArticles()
+    .filter((a) => !flagshipSet.has(a.slug) && HIGH_RPM_CATEGORIES.has(a.category))
     .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
-    .slice(0, 8);
+    .slice(0, 6);
   for (const art of allBaseArticles) {
     routes.push(`/articles/${art.slug}`);
   }
 
-  // 2. Primary Language Root Entrypoint Hubs (sub-routes hydrate cleanly via SPA fallback)
+  // 2. Primary Language Root Entrypoint Hubs + Real Pre-translated European Articles (DE/FR/ES)
   for (const lang of otherLangs) {
     routes.push(`/${lang.code}`);
+    if (['de', 'fr', 'es'].includes(lang.code)) {
+      const transDir = path.join(rootDir, 'content', 'translations', lang.code);
+      if (fs.existsSync(transDir)) {
+        const files = fs.readdirSync(transDir).filter((f) => f.endsWith('.json')).slice(0, 1);
+        for (const f of files) {
+          routes.push(`/${lang.code}/articles/${f.replace(/\.json$/, '')}`);
+        }
+      }
+    }
   }
 
   // If full rendering is explicitly forced via environment variable

@@ -15,14 +15,20 @@ const translationsDir = path.join(rootDir, 'content', 'translations');
 
 const args = process.argv.slice(2);
 const forceFlag = args.includes('--force');
+const langsArg = args.find((a) => a.startsWith('--langs='));
+const slugsArg = args.find((a) => a.startsWith('--slugs='));
+const limitArg = args.find((a) => a.startsWith('--limit='));
 
 const apiKey = process.env.GOOGLE_TRANSLATE_API_KEY;
 
 const siteConfig = getSiteConfig();
 const defaultLang = siteConfig.defaultLanguage || 'en';
-const targetLanguages = siteConfig.languages
+const allTargetLanguages = siteConfig.languages
   .map(l => l.code)
   .filter(code => code !== defaultLang);
+const targetLanguages = langsArg
+  ? langsArg.slice('--langs='.length).split(',').map(s => s.trim()).filter(c => allTargetLanguages.includes(c))
+  : allTargetLanguages;
 
 const DELIMITER = ' §|§ ';
 
@@ -269,7 +275,14 @@ async function translateArticle(article, targetLang) {
 }
 
 async function run() {
-  const articles = getAllArticles();
+  let articles = getAllArticles();
+  if (slugsArg) {
+    const allowed = new Set(slugsArg.slice('--slugs='.length).split(',').map(s => s.trim()).filter(Boolean));
+    articles = articles.filter(a => allowed.has(a.slug));
+  } else if (limitArg) {
+    const lim = Math.max(1, parseInt(limitArg.slice('--limit='.length), 10) || 10);
+    articles = articles.slice(0, lim);
+  }
   console.log(`\n🌐 Translating ${articles.length} article(s) into: ${targetLanguages.join(', ')}`);
 
   for (const targetLang of targetLanguages) {
