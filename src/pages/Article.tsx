@@ -34,6 +34,7 @@ import { ArticleToc } from '../components/ArticleToc';
 import { ArticleComments } from '../components/ArticleComments';
 import { LazyImage } from '../components/LazyImage';
 import { AdSlot } from '../components/ads/AdSlot';
+import { NewsletterBox } from '../components/NewsletterBox';
 import { cn } from '../lib/utils';
 
 interface ArticleLoaderData {
@@ -528,6 +529,8 @@ export function Article() {
 
           {/* Article Footer */}
           <footer className="pt-8 border-t border-editorial-border space-y-8">
+            <NewsletterBox />
+
             {/* Tags / Topics (Clean Poppins pills without '#' symbol) */}
             {article.tags && article.tags.length > 0 && (
               <div className="flex flex-wrap items-center gap-2">

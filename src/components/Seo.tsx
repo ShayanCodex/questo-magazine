@@ -65,7 +65,7 @@ export function Seo({
   const envUrl = typeof import.meta !== 'undefined' && import.meta.env
     ? (import.meta.env.VITE_SITE_URL || import.meta.env.SITE_URL)
     : '';
-  const siteUrl = (envUrl || siteConfig.url || 'https://questo.pages.dev').replace(/\/+$/, '');
+  const siteUrl = (envUrl || siteConfig.url || 'https://questo-blog.netlify.app').replace(/\/+$/, '');
   const pageTitle = `${title} — ${siteConfig.name}`;
   const canonicalUrl = getCanonicalUrl(canonicalPath || pathname);
 
@@ -105,7 +105,7 @@ export function Seo({
   if (type === 'article') {
     mainSchema = {
       '@context': 'https://schema.org',
-      '@type': 'NewsArticle',
+      '@type': 'Article',
       headline: title,
       description,
       image: ogImage,

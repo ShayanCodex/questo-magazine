@@ -1,3 +1,4 @@
+import { lazy, Suspense, type ComponentType } from 'react';
 import type { RouteRecord } from 'vite-react-ssg';
 import { siteConfig } from './lib/site';
 import {
@@ -11,17 +12,6 @@ import { getAuthorBySlug } from './data/authors';
 import { LanguageRoot } from './components/LanguageRoot';
 import { Home } from './pages/Home';
 import { Articles } from './pages/Articles';
-import { Markets } from './pages/Markets';
-import { MarketDetail } from './pages/MarketDetail';
-import { MarketScreener } from './pages/MarketScreener';
-import { MarketHeatmap } from './pages/MarketHeatmap';
-import { MarketTerminal } from './pages/MarketTerminal';
-import { Tools } from './pages/Tools';
-import { ImageConverter } from './pages/tools/ImageConverter';
-import { VideoToAudioExtractor } from './pages/tools/VideoToAudioExtractor';
-import { PdfTools } from './pages/tools/PdfTools';
-import { FinancialCalculator } from './pages/tools/FinancialCalculator';
-import { HealthCalculator } from './pages/tools/HealthCalculator';
 import { Categories } from './pages/Categories';
 import { CategoryDetail } from './pages/CategoryDetail';
 import { Article } from './pages/Article';
@@ -33,10 +23,30 @@ import { Terms } from './pages/Terms';
 import { Privacy } from './pages/Privacy';
 import { EditorialPolicy } from './pages/EditorialPolicy';
 import { Disclaimer } from './pages/Disclaimer';
-import { AdminDashboard } from './pages/AdminDashboard';
-import { EBooks } from './pages/EBooks';
-import { EBookDetail } from './pages/EBookDetail';
 import { NotFound } from './pages/NotFound';
+
+const Markets = lazy(() => import('./pages/Markets').then((m) => ({ default: m.Markets })));
+const MarketDetail = lazy(() => import('./pages/MarketDetail').then((m) => ({ default: m.MarketDetail })));
+const MarketScreener = lazy(() => import('./pages/MarketScreener').then((m) => ({ default: m.MarketScreener })));
+const MarketHeatmap = lazy(() => import('./pages/MarketHeatmap').then((m) => ({ default: m.MarketHeatmap })));
+const MarketTerminal = lazy(() => import('./pages/MarketTerminal').then((m) => ({ default: m.MarketTerminal })));
+const Tools = lazy(() => import('./pages/Tools').then((m) => ({ default: m.Tools })));
+const ImageConverter = lazy(() => import('./pages/tools/ImageConverter').then((m) => ({ default: m.ImageConverter })));
+const VideoToAudioExtractor = lazy(() => import('./pages/tools/VideoToAudioExtractor').then((m) => ({ default: m.VideoToAudioExtractor })));
+const PdfTools = lazy(() => import('./pages/tools/PdfTools').then((m) => ({ default: m.PdfTools })));
+const FinancialCalculator = lazy(() => import('./pages/tools/FinancialCalculator').then((m) => ({ default: m.FinancialCalculator })));
+const HealthCalculator = lazy(() => import('./pages/tools/HealthCalculator').then((m) => ({ default: m.HealthCalculator })));
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard').then((m) => ({ default: m.AdminDashboard })));
+const EBooks = lazy(() => import('./pages/EBooks').then((m) => ({ default: m.EBooks })));
+const EBookDetail = lazy(() => import('./pages/EBookDetail').then((m) => ({ default: m.EBookDetail })));
+
+function withSuspense(Component: ComponentType) {
+  return (
+    <Suspense fallback={<div className="max-w-5xl mx-auto py-16 text-sm text-editorial-muted">Loading...</div>}>
+      <Component />
+    </Suspense>
+  );
+}
 
 const defaultLangObj =
   siteConfig.languages.find((l) => l.code === siteConfig.defaultLanguage) ||
@@ -74,55 +84,55 @@ function createLanguageSubtree(lang: typeof defaultLangObj): RouteRecord {
       },
       {
         path: 'ebooks',
-        element: <EBooks />,
+        element: withSuspense(EBooks),
       },
       {
         path: 'ebooks/:slug',
-        element: <EBookDetail />,
+        element: withSuspense(EBookDetail),
       },
       {
         path: 'markets',
-        element: <Markets />,
+        element: withSuspense(Markets),
       },
       {
         path: 'markets/screener',
-        element: <MarketScreener />,
+        element: withSuspense(MarketScreener),
       },
       {
         path: 'markets/heatmap',
-        element: <MarketHeatmap />,
+        element: withSuspense(MarketHeatmap),
       },
       {
         path: 'markets/terminal',
-        element: <MarketTerminal />,
+        element: withSuspense(MarketTerminal),
       },
       {
         path: 'markets/:slug',
-        element: <MarketDetail />,
+        element: withSuspense(MarketDetail),
       },
       {
         path: 'tools',
-        element: <Tools />,
+        element: withSuspense(Tools),
       },
       {
         path: 'tools/image-converter',
-        element: <ImageConverter />,
+        element: withSuspense(ImageConverter),
       },
       {
         path: 'tools/audio-extractor',
-        element: <VideoToAudioExtractor />,
+        element: withSuspense(VideoToAudioExtractor),
       },
       {
         path: 'tools/pdf-tools',
-        element: <PdfTools />,
+        element: withSuspense(PdfTools),
       },
       {
         path: 'tools/financial-calculator',
-        element: <FinancialCalculator />,
+        element: withSuspense(FinancialCalculator),
       },
       {
         path: 'tools/health-calculator',
-        element: <HealthCalculator />,
+        element: withSuspense(HealthCalculator),
       },
       {
         path: 'categories',
@@ -273,7 +283,7 @@ function createLanguageSubtree(lang: typeof defaultLangObj): RouteRecord {
       },
       {
         path: 'admin',
-        element: <AdminDashboard />,
+        element: withSuspense(AdminDashboard),
       },
       {
         path: '*',

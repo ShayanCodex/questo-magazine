@@ -23,11 +23,18 @@ export function LanguageRoot({ language }: LanguageRootProps) {
 
   const t = translations[language.code] || translations.en;
 
-  // Dynamically synchronize document element lang and dir attributes in the browser
+  // Dynamically synchronize document element lang and dir attributes and lazy-load RTL fonts
   useEffect(() => {
     if (typeof document !== 'undefined') {
       document.documentElement.lang = language.code;
       document.documentElement.dir = language.dir;
+      if (language.dir === 'rtl' && !document.getElementById('questo-rtl-fonts')) {
+        const link = document.createElement('link');
+        link.id = 'questo-rtl-fonts';
+        link.rel = 'stylesheet';
+        link.href = 'https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400..700&family=Noto+Nastaliq+Urdu:wght@400..700&display=swap';
+        document.head.appendChild(link);
+      }
     }
   }, [language]);
 

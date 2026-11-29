@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo } from 'react';
 import { useLoaderData, Link } from 'react-router-dom';
 import { DocumentTextIcon, ArrowRightIcon } from '@heroicons/react/24/outline';
 import type { ArticleData } from '../lib/types';
@@ -110,15 +110,11 @@ export function Home() {
   const pathname = loaderData.pathname || '/';
   const { language, t, localePath } = useLanguage();
 
-  // Initial deterministic selection for SSG
-  const [sections, setSections] = useState<EditorialSections>(() =>
-    pickEditorialSections(articles, false)
+  // Deterministic editorial selection for SSG, crawl stability, and consistent internal link equity
+  const sections = useMemo<EditorialSections>(
+    () => pickEditorialSections(articles, false),
+    [articles]
   );
-
-  // Dynamic on every page mount / reload on client: rotate slider, hero, and secondary articles
-  useEffect(() => {
-    setSections(pickEditorialSections(articles, true));
-  }, [articles]);
 
   const sliderArticles = sections.sliderArticles.length > 0 ? sections.sliderArticles : articles.slice(0, 4);
   const heroArticle = sections.heroArticle || articles[0];
