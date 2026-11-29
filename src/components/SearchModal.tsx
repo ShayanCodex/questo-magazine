@@ -271,6 +271,7 @@ export function SearchModal({
   items,
 }: SearchModalProps) {
   const [query, setQuery] = useState('');
+  const [typeFilter, setTypeFilter] = useState<'all' | UniversalResultType>('all');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [ebooksCards, setEbooksCards] = useState<EBook[]>([]);
@@ -315,6 +316,9 @@ export function SearchModal({
           item.title,
           item.excerpt,
           item.author,
+          item.date,
+          item.date.slice(0, 4),
+          item.slug,
           category.name,
           getCategoryShortName(category.id, language.code),
           ...(item.tags || []),
@@ -430,6 +434,8 @@ export function SearchModal({
         keywords: [
           book.title,
           book.author,
+          String(book.year || ''),
+          book.slug,
           book.category,
           book.subdiscipline,
           'pdf',
@@ -487,28 +493,38 @@ export function SearchModal({
 
   // Universal multi-type search ranking
   const filteredResults = useMemo<UniversalSearchResult[]>(() => {
+    const basePool =
+      typeFilter === 'all'
+        ? universalIndex
+        : universalIndex.filter((it) => it.type === typeFilter);
+
     const q = query.trim().toLowerCase();
     if (!q) {
+      if (typeFilter !== 'all') {
+        return basePool.slice(0, 20);
+      }
       // Return curated cross-section when search box is empty
-      const topArticles = universalIndex.filter((it) => it.type === 'article').slice(0, 4);
-      const topMarkets = universalIndex.filter((it) => it.type === 'market').slice(0, 2);
-      const topTools = universalIndex.filter((it) => it.type === 'tool').slice(0, 2);
-      const topCats = universalIndex.filter((it) => it.type === 'category').slice(0, 2);
+      const topArticles = basePool.filter((it) => it.type === 'article').slice(0, 4);
+      const topMarkets = basePool.filter((it) => it.type === 'market').slice(0, 2);
+      const topTools = basePool.filter((it) => it.type === 'tool').slice(0, 2);
+      const topCats = basePool.filter((it) => it.type === 'category').slice(0, 2);
       return [...topArticles, ...topMarkets, ...topTools, ...topCats];
     }
 
     const tokens = q.split(/\s+/).filter((tok) => tok.length >= 2);
-    const scored = universalIndex
+    const scored = basePool
       .map((item) => {
         let score = 0;
         const titleLower = item.title.toLowerCase();
         const subtitleLower = item.subtitle.toLowerCase();
+        const metaLower = (item.meta || '').toLowerCase();
 
         if (titleLower === q) score += 120;
         else if (titleLower.startsWith(q)) score += 75;
         else if (titleLower.includes(q)) score += 50;
 
         if (subtitleLower.includes(q)) score += 20;
+        if (metaLower.includes(q)) score += 18;
 
         const kwMatch = item.keywords.some((k) => k.toLowerCase().includes(q));
         if (kwMatch) score += 25;
@@ -523,7 +539,7 @@ export function SearchModal({
             } else if (item.keywords.some((k) => k.toLowerCase().includes(tok))) {
               score += 10;
               tokenHits++;
-            } else if (subtitleLower.includes(tok)) {
+            } else if (subtitleLower.includes(tok) || metaLower.includes(tok)) {
               score += 6;
               tokenHits++;
             }
@@ -540,7 +556,7 @@ export function SearchModal({
     // Typo-tolerance fallback on title words if exact/token search yields fewer than 5 results
     if (scored.length < 5 && q.length >= 4 && !q.includes(' ')) {
       const seenIds = new Set(scored.map((s) => s.id));
-      for (const item of universalIndex) {
+      for (const item of basePool) {
         if (seenIds.has(item.id)) continue;
         const words = item.title.toLowerCase().split(/[^a-z0-9]+/);
         if (words.some((w) => isOneEditAway(q, w))) {
@@ -552,7 +568,7 @@ export function SearchModal({
     }
 
     return scored.slice(0, 25);
-  }, [universalIndex, query]);
+  }, [universalIndex, query, typeFilter]);
 
   useEffect(() => {
     setSelectedIndex(0);
@@ -631,6 +647,38 @@ export function SearchModal({
             <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-sans font-medium uppercase text-editorial-muted border border-editorial-border rounded-xs bg-editorial-surface-subtle">
               ESC
             </kbd>
+          </div>
+
+          {/* Scope Filter Pills (All, Articles, Categories, Markets, E-Books, Tools, Authors) */}
+          <div className="flex items-center gap-1.5 px-4 py-2 border-b border-editorial-border/60 bg-editorial-surface overflow-x-auto no-scrollbar">
+            {(
+              [
+                { id: 'all', label: 'All' },
+                { id: 'article', label: 'Blogs' },
+                { id: 'category', label: 'Categories' },
+                { id: 'market', label: 'Markets' },
+                { id: 'ebook', label: 'E-Books' },
+                { id: 'tool', label: 'Tools' },
+                { id: 'author', label: 'Authors' },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setTypeFilter(tab.id);
+                  setSelectedIndex(0);
+                }}
+                className={cn(
+                  'px-2.5 py-1 rounded-full text-[11px] font-sans font-medium transition-colors cursor-pointer shrink-0',
+                  typeFilter === tab.id
+                    ? 'bg-editorial-text text-editorial-bg font-semibold'
+                    : 'bg-editorial-surface-subtle text-editorial-muted hover:text-editorial-text border border-editorial-border/60'
+                )}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
 
           {/* Recent Searches Bar (Pure Client-Side) */}

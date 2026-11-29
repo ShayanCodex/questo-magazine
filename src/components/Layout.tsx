@@ -69,6 +69,8 @@ export function Layout({ tags = [], searchIndex = [] }: LayoutProps) {
           excerpt: a.excerpt,
           date: a.date,
           tags: a.tags,
+          category: a.category,
+          subcategory: a.subcategory,
           author: a.author,
         }))
       );

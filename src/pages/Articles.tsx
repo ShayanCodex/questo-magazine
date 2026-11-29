@@ -159,8 +159,33 @@ export function Articles() {
       const tagsMatch = article.tags?.some((tg) => tg.toLowerCase().includes(cleanQuery));
       const catMatch = category.name.toLowerCase().includes(cleanQuery);
       const subMatch = subcategory?.name.toLowerCase().includes(cleanQuery);
+      const dateMatch =
+        (article.date || '').toLowerCase().includes(cleanQuery) ||
+        (article.slug || '').toLowerCase().includes(cleanQuery);
 
-      return titleMatch || excerptMatch || authorMatch || tagsMatch || catMatch || subMatch;
+      if (titleMatch || excerptMatch || authorMatch || tagsMatch || catMatch || subMatch || dateMatch) {
+        return true;
+      }
+
+      // Multi-word matching across all searchable fields (e.g. "2026 finance", "barcelona architecture")
+      const tokens = cleanQuery.split(/\s+/).filter((tok) => tok.length >= 2);
+      if (tokens.length > 1) {
+        const haystack = [
+          article.title,
+          article.excerpt,
+          article.author,
+          article.date,
+          article.slug,
+          category.name,
+          subcategory?.name || '',
+          ...(article.tags || []),
+        ]
+          .join(' ')
+          .toLowerCase();
+        return tokens.every((tok) => haystack.includes(tok));
+      }
+
+      return false;
     });
 
     const sorted = filtered.sort((a, b) => {
@@ -382,7 +407,7 @@ export function Articles() {
                   setCurrentPage(1);
                   syncParams(selectedCategory, selectedSubcategory, selectedTag, e.target.value, 1);
                 }}
-                placeholder={t.searchPlaceholder || 'Search articles, topics, or categories...'}
+                placeholder={t.searchPlaceholder || 'Search titles, years (2026), locations, categories, authors...'}
                 className="w-full bg-transparent ps-11 pe-10 py-2.5 font-sans text-sm sm:text-base text-editorial-text placeholder:text-editorial-muted/70 focus:outline-none"
                 aria-label={t.search}
               />
@@ -559,11 +584,11 @@ export function Articles() {
             disabled={!canScrollCatLeft}
             aria-label="Scroll categories left"
             className={cn(
-              'absolute left-0 top-1/2 -translate-y-1/2 z-10 h-7 w-7 rounded-full border border-editorial-border bg-editorial-surface/95 text-editorial-text shadow-sm flex items-center justify-center transition-all cursor-pointer hover:bg-editorial-text hover:text-editorial-bg',
+              'absolute left-0 top-1/2 -translate-y-1/2 z-10 h-7 w-7 rounded-full border border-editorial-border bg-editorial-surface text-editorial-text shadow-sm flex items-center justify-center transition-all cursor-pointer hover:bg-editorial-surface-hover hover:border-editorial-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-editorial-text',
               !canScrollCatLeft ? 'opacity-0 pointer-events-none' : 'opacity-100'
             )}
           >
-            <ChevronLeftIcon className="h-4 w-4" />
+            <ChevronLeftIcon className="h-4 w-4 shrink-0 stroke-[2.2]" />
           </button>
           <div
             className={cn(
@@ -628,11 +653,11 @@ export function Articles() {
             disabled={!canScrollCatRight}
             aria-label="Scroll categories right"
             className={cn(
-              'absolute right-0 top-1/2 -translate-y-1/2 z-10 h-7 w-7 rounded-full border border-editorial-border bg-editorial-surface/95 text-editorial-text shadow-sm flex items-center justify-center transition-all cursor-pointer hover:bg-editorial-text hover:text-editorial-bg',
+              'absolute right-0 top-1/2 -translate-y-1/2 z-10 h-7 w-7 rounded-full border border-editorial-border bg-editorial-surface text-editorial-text shadow-sm flex items-center justify-center transition-all cursor-pointer hover:bg-editorial-surface-hover hover:border-editorial-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-editorial-text',
               !canScrollCatRight ? 'opacity-0 pointer-events-none' : 'opacity-100'
             )}
           >
-            <ChevronRightIcon className="h-4 w-4" />
+            <ChevronRightIcon className="h-4 w-4 shrink-0 stroke-[2.2]" />
           </button>
         </div>
 
@@ -644,9 +669,9 @@ export function Articles() {
                 type="button"
                 onClick={() => scrollSubcategories('left')}
                 aria-label="Scroll subcategories left"
-                className="absolute left-0 top-1/2 -translate-y-1/2 z-10 h-6 w-6 rounded-full border border-editorial-border bg-editorial-surface text-editorial-text shadow-xs flex items-center justify-center cursor-pointer hover:bg-editorial-text hover:text-editorial-bg"
+                className="absolute left-0 top-1/2 -translate-y-1/2 z-10 h-6 w-6 rounded-full border border-editorial-border bg-editorial-surface text-editorial-text shadow-xs flex items-center justify-center cursor-pointer hover:bg-editorial-surface-hover hover:border-editorial-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-editorial-text"
               >
-                <ChevronLeftIcon className="h-3 w-3" />
+                <ChevronLeftIcon className="h-3.5 w-3.5 shrink-0 stroke-[2.2]" />
               </button>
             )}
             <div
