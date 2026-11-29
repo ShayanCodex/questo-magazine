@@ -24,7 +24,6 @@ import {
   getCategoryShortName,
 } from '../lib/categories';
 import { AUTHORS } from '../data/authors';
-import ebooksCardsData from '../data/ebooks-cards.json';
 import {
   INITIAL_GLOBAL_INDICES,
   INITIAL_COMMODITIES,
@@ -249,11 +248,27 @@ export function SearchModal({
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  const [ebooksCards, setEbooksCards] = useState<EBook[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   const resultsContainerRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const { t, localePath, language } = useLanguage();
   const isRtl = language.dir === 'rtl';
+
+  useEffect(() => {
+    if (!open || ebooksCards.length > 0) return;
+    let active = true;
+    import('../data/ebooks-cards.json')
+      .then((mod) => {
+        if (active) {
+          setEbooksCards((mod.default || mod) as unknown as EBook[]);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [open, ebooksCards.length]);
 
   // Build Comprehensive Universal Search Index (Only computed when modal is open)
   const universalIndex = useMemo<UniversalSearchResult[]>(() => {
@@ -378,7 +393,7 @@ export function SearchModal({
     list.push(...CORE_PAGES);
 
     // 7. Public Domain E-Books
-    (ebooksCardsData as unknown as EBook[]).forEach((book) => {
+    ebooksCards.forEach((book) => {
       list.push({
         id: `ebook-${book.slug}`,
         type: 'ebook',
@@ -402,7 +417,7 @@ export function SearchModal({
     });
 
     return list;
-  }, [open, items, language.code, t.categories]);
+  }, [open, items, ebooksCards, language.code, t.categories, t.authors]);
 
   // Load recent searches from localStorage
   useEffect(() => {

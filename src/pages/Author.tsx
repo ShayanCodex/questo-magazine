@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useLoaderData, Link } from 'react-router-dom';
+import { useLoaderData, useParams, useLocation, Link } from 'react-router-dom';
 import {
   MapPinIcon,
   DocumentTextIcon,
@@ -12,7 +12,7 @@ import { Breadcrumbs } from '../components/Breadcrumbs';
 import { LazyImage } from '../components/LazyImage';
 import { formatDate, calculateReadingTime, loadArticleCards } from '../lib/content';
 import { getArticleCategory, getCategoryShortName } from '../lib/categories';
-import { type Author } from '../data/authors';
+import { type Author, getAuthorBySlug, AUTHORS } from '../data/authors';
 
 interface AuthorLoaderData {
   author: Author;
@@ -21,9 +21,17 @@ interface AuthorLoaderData {
 }
 
 export function Author() {
-  const { author, articles: initialArticles, pathname } = useLoaderData() as AuthorLoaderData;
+  const loaderData = useLoaderData() as AuthorLoaderData | null | undefined;
+  const { slug } = useParams<{ slug: string }>();
+  const location = useLocation();
   const { t, localePath, language } = useLanguage();
-  const [articles, setArticles] = useState<ArticleData[]>(initialArticles);
+
+  const author =
+    loaderData?.author ||
+    (slug ? getAuthorBySlug(slug) : undefined) ||
+    Object.values(AUTHORS)[0];
+  const pathname = loaderData?.pathname || location.pathname;
+  const [articles, setArticles] = useState<ArticleData[]>(loaderData?.articles || []);
 
   useEffect(() => {
     let active = true;

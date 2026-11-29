@@ -196,32 +196,6 @@ async function hitCloudViewCounter(slug: string): Promise<number | null> {
 }
 
 /**
- * Read the cloud view counter without incrementing it (for listing pages & cards)
- */
-async function readCloudViewCounter(slug: string): Promise<number | null> {
-  const cleanKey = 'questo_' + slug.replace(/-/g, '_');
-  
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 3000);
-    const res = await fetch(`https://countapi.mileshilliard.com/api/v1/get/${cleanKey}`, {
-      signal: controller.signal,
-    });
-    clearTimeout(timeout);
-    if (res.ok) {
-      const data = await res.json();
-      if (typeof data.value === 'number') {
-        return data.value;
-      }
-    }
-  } catch {
-    // Ignore read errors
-  }
-
-  return null;
-}
-
-/**
  * Record a pageview in local storage and cloud database, then notify UI components.
  * Every intentional visit (or click on an article card) counts as a view,
  * while a 1.5s debounce prevents React StrictMode double-mount artifacts.
@@ -297,27 +271,22 @@ export async function fetchGoatCounterViews(pathOrSlug: string): Promise<string>
   const baseSeed = slug ? getArticleBaseSeed(slug) : 0;
   const localCount = getLocalViewCount(normalized);
 
-  // Read from cloud counter if slug is present
-  if (slug) {
-    const cloudVal = await readCloudViewCounter(slug);
-    if (cloudVal !== null) {
-      const total = baseSeed + cloudVal;
-      viewCountCache.set(normalized, {
-        count: total,
-        timestamp: Date.now(),
-      });
-      if (typeof window !== 'undefined') {
-        try {
-          localStorage.setItem(CLOUD_CACHE_PREFIX + normalized, String(total));
-        } catch {
-          // Ignore
+  if (typeof window !== 'undefined') {
+    try {
+      const cachedCloud = localStorage.getItem(CLOUD_CACHE_PREFIX + normalized);
+      if (cachedCloud) {
+        const parsed = parseInt(cachedCloud, 10);
+        if (!Number.isNaN(parsed) && parsed > 0) {
+          viewCountCache.set(normalized, { count: parsed, timestamp: Date.now() });
+          return String(parsed);
         }
       }
-      return String(total);
+    } catch {
+      // Ignore storage errors
     }
   }
 
-  // Fallback to base seed + local views
+  // Fallback to base seed + local views without triggering 404 GET requests on unvisited slugs
   const fallback = baseSeed + Math.max(localCount, 1);
   viewCountCache.set(normalized, {
     count: fallback,

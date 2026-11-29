@@ -1,8 +1,10 @@
-import { useLoaderData } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useLoaderData, useParams, useLocation } from 'react-router-dom';
 import type { ArticleData, BreadcrumbItem } from '../lib/types';
 import { useLanguage } from '../lib/lang-context';
 import { createBreadcrumbJsonLd } from '../lib/breadcrumbs';
 import { formatTopicName } from '../lib/categories';
+import { loadArticleCards } from '../lib/content';
 import { Seo } from '../components/Seo';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { ArticleList } from '../components/ArticleList';
@@ -14,8 +16,33 @@ interface TagLoaderData {
 }
 
 export function Tag() {
-  const { tag, articles, pathname } = useLoaderData() as TagLoaderData;
-  const { t, localePath } = useLanguage();
+  const loaderData = useLoaderData() as TagLoaderData | null | undefined;
+  const { tag: paramTag } = useParams<{ tag: string }>();
+  const location = useLocation();
+  const { t, localePath, language } = useLanguage();
+
+  const tag = loaderData?.tag || paramTag || '';
+  const pathname = loaderData?.pathname || location.pathname;
+  const [articles, setArticles] = useState<ArticleData[]>(loaderData?.articles || []);
+
+  useEffect(() => {
+    if (loaderData?.articles && loaderData.tag === tag) {
+      setArticles(loaderData.articles);
+      return;
+    }
+    if (!tag) return;
+    let active = true;
+    loadArticleCards(language.code)
+      .then((all) => {
+        if (!active) return;
+        const lower = tag.toLowerCase();
+        setArticles(all.filter((a) => a.tags.some((tg) => tg.toLowerCase() === lower)));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [loaderData, tag, language.code]);
 
   const formattedTagName = formatTopicName(tag);
 
