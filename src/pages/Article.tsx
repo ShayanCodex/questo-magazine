@@ -18,6 +18,7 @@ import {
   getAvailableRealLanguages,
 } from '../lib/content';
 import { translateArticleOnDemand } from '../lib/translate';
+import { optimizeImageUrl } from '../lib/image';
 import { NotFound } from './NotFound';
 import { getArticleCategory, getCategoryShortName, getCategoryName, getSubcategoryName, formatTopicName } from '../lib/categories';
 import { getAuthorByName, authorNameToSlug } from '../data/authors';
@@ -514,14 +515,22 @@ export function Article() {
                 </div>
               )}
               <img
-                src={article.image}
+                src={optimizeImageUrl(article.image, 1080)}
                 alt={article.imageAlt || article.title}
                 onLoad={() => setHeroLoaded(true)}
+                onError={(e) => {
+                  const target = e.currentTarget;
+                  if (article.image && target.src !== article.image) {
+                    target.src = article.image;
+                  }
+                }}
                 className={cn(
-                  'w-full h-full object-cover group-hover/img:scale-102 transition-opacity duration-500 ease-out',
+                  'w-full h-full object-cover group-hover/img:scale-102 transition-opacity duration-200 ease-out',
                   heroLoaded ? 'opacity-100' : 'opacity-0'
                 )}
                 loading="eager"
+                decoding="sync"
+                fetchPriority="high"
               />
               <div className="absolute bottom-3 end-3 opacity-0 group-hover/img:opacity-100 transition-opacity bg-black/75 backdrop-blur-md text-white text-[11px] font-sans font-medium px-3 py-1 rounded-full border border-white/20 shadow-md flex items-center gap-1.5 pointer-events-none z-10">
                 <span>{t.zoomArtwork || 'Zoom Artwork'}</span>

@@ -15,5 +15,5 @@
 /category/tech /categories/engineering-and-technology 301
 /category/* /categories/:splat 301
 
-# 3. Cloudflare Pages Neutral SPA Fallback for Non-Prerendered Dynamic Routes
-/* /200.html 200
+# 3. Cloudflare Pages SPA Fallback for Non-Prerendered Dynamic Routes
+/* /index.html 200

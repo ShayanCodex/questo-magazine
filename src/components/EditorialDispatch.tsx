@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../lib/lang-context';
+import { optimizeImageUrl } from '../lib/image';
 import { CheckCircleIcon } from '@heroicons/react/24/outline';
 
 interface NicheTile {
@@ -238,9 +239,10 @@ export function EditorialDispatch() {
             >
               {/* Vibrant Full-Color High-Res Photography */}
               <img
-                src={item.imageUrl}
+                src={optimizeImageUrl(item.imageUrl, 480)}
                 alt={item.alt}
                 loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 onError={(e) => {
                   const target = e.currentTarget;

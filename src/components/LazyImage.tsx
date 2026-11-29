@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { cn } from '../lib/utils';
+import { optimizeImageUrl } from '../lib/image';
 
 export interface LazyImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   src: string;
@@ -7,6 +8,8 @@ export interface LazyImageProps extends React.ImgHTMLAttributes<HTMLImageElement
   className?: string;
   wrapperClassName?: string;
   aspectRatio?: string;
+  priority?: boolean;
+  targetWidth?: number;
 }
 
 export function LazyImage({
@@ -15,15 +18,33 @@ export function LazyImage({
   className,
   wrapperClassName,
   aspectRatio,
+  priority = false,
+  targetWidth,
+  loading,
   onError,
   ...props
 }: LazyImageProps) {
+  const isEager = priority || loading === 'eager';
+  const desiredWidth = targetWidth ?? (isEager ? 1080 : 640);
+  const optimizedSrc = optimizeImageUrl(src, desiredWidth);
+
+  const [activeSrc, setActiveSrc] = useState(optimizedSrc);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
-  const [inView, setInView] = useState(false);
+  const [inView, setInView] = useState(isEager);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    setActiveSrc(optimizeImageUrl(src, desiredWidth));
+    setLoaded(false);
+    setError(false);
+  }, [src, desiredWidth]);
+
+  useEffect(() => {
+    if (isEager) {
+      setInView(true);
+      return;
+    }
     if (!wrapperRef.current) return;
 
     if (typeof IntersectionObserver === 'undefined') {
@@ -39,14 +60,14 @@ export function LazyImage({
         }
       },
       {
-        rootMargin: '200px 0px', // Pre-fetch 200px before scrolling into viewport
+        rootMargin: '600px 0px',
         threshold: 0.01,
       }
     );
 
     observer.observe(wrapperRef.current);
     return () => observer.disconnect();
-  }, []);
+  }, [isEager]);
 
   if (error) {
     return (
@@ -73,46 +94,32 @@ export function LazyImage({
       className={cn('relative w-full h-full overflow-hidden bg-editorial-surface-subtle', wrapperClassName)}
       style={aspectRatio ? { aspectRatio } : undefined}
     >
-      {/* Active Spinning Loader while downloading/decoding */}
+      {/* Lightweight skeleton shimmer while downloading */}
       {!loaded && (
-        <div className="absolute inset-0 bg-editorial-surface-hover/80 backdrop-blur-2xs z-10 flex flex-col items-center justify-center p-3 select-none">
-          <svg
-            className="animate-spin text-editorial-text/70 w-6 h-6"
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            aria-label="Loading image"
-          >
-            <circle
-              className="opacity-25"
-              cx="12"
-              cy="12"
-              r="10"
-              stroke="currentColor"
-              strokeWidth="3"
-            />
-            <path
-              className="opacity-90"
-              fill="currentColor"
-              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-            />
-          </svg>
-        </div>
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-editorial-surface-hover animate-pulse z-10 pointer-events-none"
+        />
       )}
 
       {inView && (
         <img
-          src={src}
+          src={activeSrc}
           alt={alt}
-          loading="lazy"
-          decoding="async"
+          loading={isEager ? 'eager' : 'lazy'}
+          decoding={isEager ? 'sync' : 'async'}
+          fetchPriority={isEager ? 'high' : 'auto'}
           onLoad={() => setLoaded(true)}
           onError={(e) => {
+            if (activeSrc !== src) {
+              setActiveSrc(src);
+              return;
+            }
             setError(true);
             if (onError) onError(e);
           }}
           className={cn(
-            'w-full h-full object-cover transition-opacity duration-500 ease-out',
+            'w-full h-full object-cover transition-opacity duration-200 ease-out',
             loaded ? 'opacity-100' : 'opacity-0',
             className
           )}
@@ -122,4 +129,3 @@ export function LazyImage({
     </div>
   );
 }
-

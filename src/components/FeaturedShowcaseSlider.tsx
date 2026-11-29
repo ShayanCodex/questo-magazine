@@ -164,6 +164,8 @@ export function FeaturedShowcaseSlider({
               <LazyImage
                 src={articleImage}
                 alt={articleAlt}
+                priority={idx === 0}
+                targetWidth={1080}
                 className={cn(
                   'w-full h-full object-cover object-center transition-transform duration-[8000ms] ease-out',
                   isActive ? 'scale-[1.035]' : 'scale-100'
