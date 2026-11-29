@@ -256,7 +256,7 @@ export function getIncludedRoutes() {
   const allBaseArticles = getAllArticles()
     .filter((a) => !flagshipSet.has(a.slug) && HIGH_RPM_CATEGORIES.has(a.category))
     .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
-    .slice(0, 6);
+    .slice(0, 3);
   for (const art of allBaseArticles) {
     routes.push(`/articles/${art.slug}`);
   }
