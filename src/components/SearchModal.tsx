@@ -185,16 +185,6 @@ const CORE_PAGES: UniversalSearchResult[] = [
     meta: 'Communication',
     keywords: ['contact', 'email', 'touch', 'support', 'pitch', 'submit'],
   },
-  {
-    id: 'page-admin',
-    type: 'page',
-    title: 'Editorial CMS Dashboard',
-    subtitle: 'Publishing workflow, multilingual status, and database controls',
-    badge: 'ADMIN',
-    url: '/admin',
-    meta: 'Management',
-    keywords: ['admin', 'dashboard', 'cms', 'editor', 'publish'],
-  },
 ];
 
 export interface SearchModalProps {

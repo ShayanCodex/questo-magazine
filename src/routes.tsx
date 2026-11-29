@@ -38,7 +38,9 @@ const VideoToAudioExtractor = lazy(() => import('./pages/tools/VideoToAudioExtra
 const PdfTools = lazy(() => import('./pages/tools/PdfTools').then((m) => ({ default: m.PdfTools })));
 const FinancialCalculator = lazy(() => import('./pages/tools/FinancialCalculator').then((m) => ({ default: m.FinancialCalculator })));
 const HealthCalculator = lazy(() => import('./pages/tools/HealthCalculator').then((m) => ({ default: m.HealthCalculator })));
-const AdminDashboard = lazy(() => import('./pages/AdminDashboard').then((m) => ({ default: m.AdminDashboard })));
+const AdminDashboard = import.meta.env.DEV
+  ? lazy(() => import('./pages/AdminDashboard').then((m) => ({ default: m.AdminDashboard })))
+  : null;
 const EBooks = lazy(() => import('./pages/EBooks').then((m) => ({ default: m.EBooks })));
 const EBookDetail = lazy(() => import('./pages/EBookDetail').then((m) => ({ default: m.EBookDetail })));
 
@@ -286,10 +288,14 @@ function createLanguageSubtree(lang: typeof defaultLangObj): RouteRecord {
         path: 'disclaimer',
         element: withSuspense(Disclaimer),
       },
-      {
-        path: 'admin',
-        element: withSuspense(AdminDashboard),
-      },
+      ...(AdminDashboard
+        ? [
+            {
+              path: 'admin',
+              element: withSuspense(AdminDashboard),
+            },
+          ]
+        : []),
       {
         path: '*',
         element: <NotFound />,
