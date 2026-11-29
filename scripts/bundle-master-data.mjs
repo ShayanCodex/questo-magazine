@@ -138,6 +138,11 @@ for (const lang of languages) {
     const cardsGz = zlib.gzipSync(cardsJson, { level: 9 });
     fs.writeFileSync(path.join(publicDataDir, `cards-index.${lang.code}.json.gz`), cardsGz);
 
+    const recentCardsJson = JSON.stringify(cardIndex.slice(0, 500));
+    fs.writeFileSync(path.join(outputDir, `cards-recent.${lang.code}.json`), recentCardsJson, 'utf8');
+    const recentCardsGz = zlib.gzipSync(recentCardsJson, { level: 9 });
+    fs.writeFileSync(path.join(publicDataDir, `cards-recent.${lang.code}.json.gz`), recentCardsGz);
+
     const legacyPublicCards = path.join(rootDir, 'public', `cards-index.${lang.code}.json`);
     if (fs.existsSync(legacyPublicCards)) {
       fs.unlinkSync(legacyPublicCards);
@@ -213,9 +218,11 @@ if (fs.existsSync(fullEbooksPath)) {
     pageCount: b.pageCount || 200,
     readingTimeHours: b.readingTimeHours || 4,
   }));
+  const cardsStr = JSON.stringify(cards);
   fs.writeFileSync(cardsEbooksPath, JSON.stringify(cards, null, 2), 'utf8');
-  const ebSizeKb = (Buffer.byteLength(JSON.stringify(cards)) / 1024).toFixed(1);
-  console.log(`  ✓ E-Books card index synced -> ebooks-cards.json (${ebSizeKb} KB)`);
+  fs.writeFileSync(path.join(publicDataDir, 'ebooks-cards.json.gz'), zlib.gzipSync(cardsStr, { level: 9 }));
+  const ebSizeKb = (Buffer.byteLength(cardsStr) / 1024).toFixed(1);
+  console.log(`  ✓ E-Books card index synced -> ebooks-cards.json (${ebSizeKb} KB) + .gz`);
 }
 
 console.log('✅ Master JSON bundling complete.');

@@ -15,7 +15,7 @@ import {
 import type { ArticleData, BreadcrumbItem } from '../lib/types';
 import { useLanguage } from '../lib/lang-context';
 import { createBreadcrumbJsonLd } from '../lib/breadcrumbs';
-import { loadArticleCards } from '../lib/content';
+import { loadArticleCards, loadRecentArticleCards } from '../lib/content';
 import { Seo } from '../components/Seo';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { ArticleList } from '../components/ArticleList';
@@ -46,18 +46,6 @@ export function Articles() {
   const { t, localePath, language } = useLanguage();
   const isRtl = language.dir === 'rtl';
 
-  useEffect(() => {
-    let active = true;
-    loadArticleCards(language.code).then((fullCards) => {
-      if (active && fullCards.length > 0) {
-        setArticles(fullCards);
-      }
-    }).catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, [language.code]);
-
   const [searchParams, setSearchParams] = useSearchParams();
 
   // Read initial filter values from URL query parameters for shareability & direct linking
@@ -76,6 +64,28 @@ export function Articles() {
   const [currentPage, setCurrentPage] = useState(
     isNaN(initialPage) || initialPage < 1 ? 1 : initialPage
   );
+
+  const needsFullArchive = Boolean(
+    searchQuery.trim() ||
+    selectedTag ||
+    selectedCategory ||
+    selectedSubcategory ||
+    sortBy === 'oldest' ||
+    currentPage > 5
+  );
+
+  useEffect(() => {
+    let active = true;
+    const loader = needsFullArchive ? loadArticleCards : loadRecentArticleCards;
+    loader(language.code).then((cards) => {
+      if (active && cards.length > 0) {
+        setArticles(cards);
+      }
+    }).catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [language.code, needsFullArchive]);
 
   const articleSectionRef = useRef<HTMLElement>(null);
 

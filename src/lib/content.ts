@@ -6,6 +6,7 @@ const SHARD_COUNT = 40;
 // Dynamic chunk caches to prevent multi-megabyte bundle bloat on initial page load
 const SHARD_CACHE: Record<string, ArticleData[]> = {};
 const CARDS_CACHE: Record<string, ArticleData[]> = {};
+const RECENT_CARDS_CACHE: Record<string, ArticleData[]> = {};
 const TRANS_CACHE: Record<string, Record<string, ArticleData>> = {};
 const CARDS_TRANS_CACHE: Record<string, Record<string, ArticleData>> = {};
 let SLUG_SHARD_MAP_CACHE: Record<string, number> | null = null;
@@ -69,6 +70,44 @@ async function fetchShard(langCode: string, shardIdx: number): Promise<ArticleDa
   return merged;
 }
 
+async function mergeCardTranslations(baseCards: ArticleData[], langCode: string): Promise<ArticleData[]> {
+  if (langCode === defaultLanguage) {
+    return baseCards;
+  }
+  if (!CARDS_TRANS_CACHE[langCode]) {
+    try {
+      CARDS_TRANS_CACHE[langCode] = await loadJsonAsset<Record<string, ArticleData>>(`cards-translations.${langCode}.json`);
+    } catch {
+      CARDS_TRANS_CACHE[langCode] = {};
+    }
+  }
+  const transMap = CARDS_TRANS_CACHE[langCode];
+  return baseCards.map((card) =>
+    transMap[card.slug] ? { ...transMap[card.slug], isFallback: false } : { ...card, isFallback: true }
+  );
+}
+
+/**
+ * Load lightweight recent 500 article cards (~40 KB gz) for fast initial listings.
+ */
+export async function loadRecentArticleCards(langCode: string): Promise<ArticleData[]> {
+  if (CARDS_CACHE[langCode]) {
+    return CARDS_CACHE[langCode];
+  }
+  if (RECENT_CARDS_CACHE[langCode]) {
+    return RECENT_CARDS_CACHE[langCode];
+  }
+
+  try {
+    const baseCards = await loadJsonAsset<ArticleData[]>(`cards-recent.${defaultLanguage}.json`);
+    const merged = await mergeCardTranslations(baseCards, langCode);
+    RECENT_CARDS_CACHE[langCode] = merged;
+    return merged;
+  } catch {
+    return loadArticleCards(langCode);
+  }
+}
+
 /**
  * Load lightweight article card metadata (no body blocks) for listings, search, and related cards.
  */
@@ -78,22 +117,7 @@ export async function loadArticleCards(langCode: string): Promise<ArticleData[]>
   }
 
   const baseCards = await loadJsonAsset<ArticleData[]>(`cards-index.${defaultLanguage}.json`);
-  if (langCode === defaultLanguage) {
-    CARDS_CACHE[langCode] = baseCards;
-    return baseCards;
-  }
-
-  if (!CARDS_TRANS_CACHE[langCode]) {
-    try {
-      CARDS_TRANS_CACHE[langCode] = await loadJsonAsset<Record<string, ArticleData>>(`cards-translations.${langCode}.json`);
-    } catch {
-      CARDS_TRANS_CACHE[langCode] = {};
-    }
-  }
-  const transMap = CARDS_TRANS_CACHE[langCode];
-  const merged = baseCards.map((card) =>
-    transMap[card.slug] ? { ...transMap[card.slug], isFallback: false } : { ...card, isFallback: true }
-  );
+  const merged = await mergeCardTranslations(baseCards, langCode);
   CARDS_CACHE[langCode] = merged;
   return merged;
 }

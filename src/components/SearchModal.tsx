@@ -17,6 +17,7 @@ import {
 } from '@heroicons/react/24/outline';
 import type { SearchItem, EBook } from '../lib/types';
 import { useLanguage } from '../lib/lang-context';
+import { loadJsonAsset } from '../lib/content';
 import { cn } from '../lib/utils';
 import {
   CATEGORIES,
@@ -258,10 +259,10 @@ export function SearchModal({
   useEffect(() => {
     if (!open || ebooksCards.length > 0) return;
     let active = true;
-    import('../data/ebooks-cards.json')
-      .then((mod) => {
-        if (active) {
-          setEbooksCards((mod.default || mod) as unknown as EBook[]);
+    loadJsonAsset<EBook[]>('ebooks-cards.json')
+      .then((cards) => {
+        if (active && Array.isArray(cards)) {
+          setEbooksCards(cards);
         }
       })
       .catch(() => {});

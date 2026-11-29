@@ -18,7 +18,7 @@ import { BookCard } from '../components/BookCard';
 import { Pagination } from '../components/Pagination';
 import { AdSlot } from '../components/ads/AdSlot';
 import { cn } from '../lib/utils';
-import ebooksCardsData from '../data/ebooks-cards.json';
+import { loadJsonAsset } from '../lib/content';
 import {
   fetchCulinaryRecipe,
   fetchClinicalDrugInfo,
@@ -29,8 +29,6 @@ import {
   type AcademicSummary,
   type CulturalMediaItem,
 } from '../services/externalApis';
-
-const EBOOKS_LIST = ebooksCardsData as unknown as EBook[];
 
 const CATEGORIES = [
   'All',
@@ -46,10 +44,25 @@ export function EBooks() {
   const { pathname } = useLocation();
   const { t, localePath } = useLanguage();
 
+  const [ebooksList, setEbooksList] = useState<EBook[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [activePdfBook, setActivePdfBook] = useState<EBook | null>(null);
   const [readerOpen, setReaderOpen] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    loadJsonAsset<EBook[]>('ebooks-cards.json')
+      .then((cards) => {
+        if (active && Array.isArray(cards)) {
+          setEbooksList(cards);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Live Knowledge Hubs State (Lazy loaded only upon user interaction)
   const [hubTab, setHubTab] = useState<'gastronomy' | 'clinical' | 'encyclopedic' | 'cinema'>('gastronomy');
@@ -76,7 +89,7 @@ export function EBooks() {
   const deferredQuery = useDeferredValue(searchQuery);
 
   const filteredEbooks = useMemo(() => {
-    let list = EBOOKS_LIST;
+    let list = ebooksList;
 
     if (selectedCategory !== 'All') {
       list = list.filter((b) => b.category === selectedCategory);
@@ -93,7 +106,7 @@ export function EBooks() {
     }
 
     return list;
-  }, [selectedCategory, deferredQuery]);
+  }, [ebooksList, selectedCategory, deferredQuery]);
 
   const [currentPage, setCurrentPage] = useState(1);
   const PAGE_SIZE = 24;
@@ -167,7 +180,7 @@ export function EBooks() {
 
             <div className="text-start md:text-end shrink-0">
               <span className="font-display font-bold text-2xl sm:text-3xl text-editorial-text block tabular-nums">
-                {filteredEbooks.length} / {EBOOKS_LIST.length}
+                {filteredEbooks.length} / {ebooksList.length}
               </span>
               <span className="text-xs font-sans uppercase tracking-widest text-editorial-muted">
                 Monographs Ingested
