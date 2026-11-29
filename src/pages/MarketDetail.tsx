@@ -9,6 +9,7 @@ import { Breadcrumbs } from '../components/Breadcrumbs';
 import { GoogleFinanceInteractiveChart } from '../components/markets/GoogleFinanceInteractiveChart';
 import { InstitutionalTechnicalGauge } from '../components/markets/InstitutionalTechnicalGauge';
 import { LiveOrderFlowTape } from '../components/markets/LiveOrderFlowTape';
+import { AssetIcon } from '../components/markets/AssetIcon';
 import {
   ArrowLeftIcon,
   ClockIcon,
@@ -112,9 +113,12 @@ export function MarketDetail() {
                 {asset.exchange} • {asset.country}
               </span>
             </div>
-            <h1 className="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-editorial-text uppercase tracking-tight">
-              {asset.name}
-            </h1>
+            <div className="flex items-center gap-3">
+              <AssetIcon symbol={asset.symbol} name={asset.name} size="lg" />
+              <h1 className="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-editorial-text uppercase tracking-tight">
+                {asset.name}
+              </h1>
+            </div>
           </div>
 
           {/* Large Price Readout */}

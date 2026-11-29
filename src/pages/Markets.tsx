@@ -11,6 +11,7 @@ import { CrossAssetCorrelationMatrix } from '../components/markets/CrossAssetCor
 import { GlobalMarketOverview } from '../components/markets/GlobalMarketOverview';
 import { ForexMatrixWidget } from '../components/markets/ForexMatrixWidget';
 import { CryptoMarketWidget } from '../components/markets/CryptoMarketWidget';
+import { CryptoForexConverterWidget } from '../components/markets/CryptoForexConverterWidget';
 import { CommoditiesEnergyWidget } from '../components/markets/CommoditiesEnergyWidget';
 import { MacroIndicatorExplorer } from '../components/markets/MacroIndicatorExplorer';
 import { GlobalEconomicCalendar } from '../components/markets/GlobalEconomicCalendar';
@@ -249,8 +250,9 @@ export function Markets() {
       </section>
 
       {/* 5. Cryptocurrency Digital Asset Intelligence */}
-      <section id="crypto" className="scroll-mt-24">
+      <section id="crypto" className="scroll-mt-24 space-y-8">
         <CryptoMarketWidget />
+        <CryptoForexConverterWidget />
       </section>
 
       {/* 6. Commodities, Energy & Metals */}

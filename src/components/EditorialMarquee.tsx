@@ -3,6 +3,7 @@ import type { ArticleData } from '../lib/types';
 import { useLanguage } from '../lib/lang-context';
 import { getArticleCategory, getCategoryShortName } from '../lib/categories';
 import { INITIAL_CRYPTO_ASSETS, INITIAL_GLOBAL_INDICES } from '../lib/markets';
+import { AssetIcon } from './markets/AssetIcon';
 import { cn } from '../lib/utils';
 
 interface EditorialMarqueeProps {
@@ -64,6 +65,7 @@ export function EditorialMarquee({ articles, className }: EditorialMarqueeProps)
               to={localePath(`/markets/${m.id}`)}
               className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-editorial-surface-subtle border border-editorial-border hover:border-editorial-text transition-colors text-[11px] font-sans"
             >
+              <AssetIcon symbol={m.symbol} size="xs" />
               <span className="font-bold text-editorial-text">{m.symbol}</span>
               <span className="text-editorial-muted tabular-nums">{m.price}</span>
               <span

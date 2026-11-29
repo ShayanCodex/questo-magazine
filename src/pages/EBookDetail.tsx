@@ -13,6 +13,7 @@ import {
 import type { EBook } from '../lib/types';
 import { useLanguage } from '../lib/lang-context';
 import { Seo } from '../components/Seo';
+import { EBookDetailSkeleton } from '../components/WidgetSkeleton';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { BookCover } from '../components/BookCover';
 import { NotFound } from './NotFound';
@@ -104,11 +105,7 @@ export function EBookDetail() {
   }, [ebook, ebooksList]);
 
   if (!ebooksLoaded && !ebook) {
-    return (
-      <div className="max-w-4xl mx-auto py-20 text-center text-sm font-sans text-editorial-muted">
-        Loading monograph...
-      </div>
-    );
+    return <EBookDetailSkeleton />;
   }
 
   if (!ebook) {

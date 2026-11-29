@@ -10,6 +10,7 @@ import {
 import { getArticleCategory, getCategoryById } from './lib/categories';
 import { getAuthorBySlug } from './data/authors';
 import { LanguageRoot } from './components/LanguageRoot';
+import { PageWidgetSkeleton } from './components/WidgetSkeleton';
 import { Home } from './pages/Home';
 import { Articles } from './pages/Articles';
 import { Categories } from './pages/Categories';
@@ -42,7 +43,7 @@ const EBookDetail = lazy(() => import('./pages/EBookDetail').then((m) => ({ defa
 
 function withSuspense(Component: ComponentType) {
   return (
-    <Suspense fallback={<div className="max-w-5xl mx-auto py-16 text-sm text-editorial-muted">Loading...</div>}>
+    <Suspense fallback={<PageWidgetSkeleton />}>
       <Component />
     </Suspense>
   );

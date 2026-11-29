@@ -6,6 +6,7 @@ import {
   fetchLiveCryptoAssets,
   type CryptoAsset,
 } from '../../lib/markets';
+import { AssetIcon } from './AssetIcon';
 import {
   ArrowPathIcon,
   CircleStackIcon,
@@ -146,9 +147,7 @@ export function CryptoMarketWidget() {
                 {/* Top Row: Rank & Symbol */}
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-editorial-surface-subtle border border-editorial-border flex items-center justify-center text-[10px] font-mono font-bold text-editorial-muted">
-                      {asset.rank}
-                    </span>
+                    <AssetIcon symbol={asset.symbol} name={asset.name} size="sm" />
                     <span className="font-display font-bold text-sm text-editorial-text">
                       {asset.name}
                     </span>
