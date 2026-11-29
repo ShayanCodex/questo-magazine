@@ -34,6 +34,30 @@ import {
 
 const RECENT_SEARCHES_KEY = 'questo-recent-searches';
 
+/** Returns true if a and b differ by at most 1 edit (insert, delete, substitute) for words >= 4 chars. */
+function isOneEditAway(a: string, b: string): boolean {
+  if (Math.abs(a.length - b.length) > 1 || a.length < 4 || b.length < 4) return false;
+  let i = 0;
+  let j = 0;
+  let edits = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) {
+      i++;
+      j++;
+    } else {
+      edits++;
+      if (edits > 1) return false;
+      if (a.length > b.length) i++;
+      else if (b.length > a.length) j++;
+      else {
+        i++;
+        j++;
+      }
+    }
+  }
+  return edits + (a.length - i) + (b.length - j) <= 1;
+}
+
 export type UniversalResultType = 'article' | 'market' | 'tool' | 'category' | 'author' | 'page' | 'ebook';
 
 export interface UniversalSearchResult {
@@ -473,26 +497,59 @@ export function SearchModal({
       return [...topArticles, ...topMarkets, ...topTools, ...topCats];
     }
 
+    const tokens = q.split(/\s+/).filter((tok) => tok.length >= 2);
     const scored = universalIndex
       .map((item) => {
         let score = 0;
         const titleLower = item.title.toLowerCase();
         const subtitleLower = item.subtitle.toLowerCase();
 
-        if (titleLower === q) score += 100;
-        else if (titleLower.startsWith(q)) score += 60;
-        else if (titleLower.includes(q)) score += 40;
+        if (titleLower === q) score += 120;
+        else if (titleLower.startsWith(q)) score += 75;
+        else if (titleLower.includes(q)) score += 50;
 
         if (subtitleLower.includes(q)) score += 20;
 
         const kwMatch = item.keywords.some((k) => k.toLowerCase().includes(q));
-        if (kwMatch) score += 15;
+        if (kwMatch) score += 25;
+
+        // Multi-word token matching
+        if (tokens.length > 1) {
+          let tokenHits = 0;
+          for (const tok of tokens) {
+            if (titleLower.includes(tok)) {
+              score += 18;
+              tokenHits++;
+            } else if (item.keywords.some((k) => k.toLowerCase().includes(tok))) {
+              score += 10;
+              tokenHits++;
+            } else if (subtitleLower.includes(tok)) {
+              score += 6;
+              tokenHits++;
+            }
+          }
+          if (tokenHits === tokens.length) score += 20;
+        }
 
         return { item, score };
       })
       .filter((entry) => entry.score > 0)
       .sort((a, b) => b.score - a.score)
       .map((entry) => entry.item);
+
+    // Typo-tolerance fallback on title words if exact/token search yields fewer than 5 results
+    if (scored.length < 5 && q.length >= 4 && !q.includes(' ')) {
+      const seenIds = new Set(scored.map((s) => s.id));
+      for (const item of universalIndex) {
+        if (seenIds.has(item.id)) continue;
+        const words = item.title.toLowerCase().split(/[^a-z0-9]+/);
+        if (words.some((w) => isOneEditAway(q, w))) {
+          scored.push(item);
+          seenIds.add(item.id);
+          if (scored.length >= 15) break;
+        }
+      }
+    }
 
     return scored.slice(0, 25);
   }, [universalIndex, query]);
