@@ -211,6 +211,15 @@ export default defineConfig(({ mode }) => {
             if (id.includes('node_modules/@heroicons/') || id.includes('node_modules/lucide-react/')) {
               return 'vendor-icons';
             }
+            if (id.includes('node_modules/@radix-ui/')) {
+              return 'vendor-radix';
+            }
+            if (id.includes('src/data/authors')) {
+              return 'data-authors';
+            }
+            if (id.includes('src/i18n/')) {
+              return 'core-i18n';
+            }
             if (id.includes('src/data/ebooks.json')) {
               return 'data-ebooks';
             }

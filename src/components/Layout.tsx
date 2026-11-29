@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import {
   Bars3Icon,
@@ -24,9 +24,9 @@ import {
   SheetTitle,
   SheetDescription,
 } from './ui/sheet';
-import { SearchModal } from './SearchModal';
 import { ThemeToggle } from './ThemeToggle';
-import { ReadingListDrawer } from './ReadingListDrawer';
+const SearchModal = lazy(() => import('./SearchModal').then((m) => ({ default: m.SearchModal })));
+const ReadingListDrawer = lazy(() => import('./ReadingListDrawer').then((m) => ({ default: m.ReadingListDrawer })));
 import { AnalyticsTracker } from './AnalyticsTracker';
 import { QuestoLogo } from './QuestoLogo';
 import { CATEGORIES, getCategoryShortName, getCategoryName, getSubcategoryName, formatTopicName } from '../lib/categories';
@@ -840,19 +840,27 @@ export function Layout({ tags = [], searchIndex = [] }: LayoutProps) {
       </Sheet>
 
       {/* Global Advanced Search Modal */}
-      <SearchModal
-        open={searchOpen}
-        onOpenChange={setSearchOpen}
-        items={lazySearchIndex}
-        tags={tags}
-      />
+      {searchOpen && (
+        <Suspense fallback={null}>
+          <SearchModal
+            open={searchOpen}
+            onOpenChange={setSearchOpen}
+            items={lazySearchIndex}
+            tags={tags}
+          />
+        </Suspense>
+      )}
 
       {/* Global Offline Reading List Drawer */}
-      <ReadingListDrawer
-        open={readingListOpen}
-        onOpenChange={setReadingListOpen}
-        searchIndex={lazySearchIndex}
-      />
+      {readingListOpen && (
+        <Suspense fallback={null}>
+          <ReadingListDrawer
+            open={readingListOpen}
+            onOpenChange={setReadingListOpen}
+            searchIndex={lazySearchIndex}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

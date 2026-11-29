@@ -16,15 +16,16 @@ import { Articles } from './pages/Articles';
 import { Categories } from './pages/Categories';
 import { CategoryDetail } from './pages/CategoryDetail';
 import { Article } from './pages/Article';
-import { Author } from './pages/Author';
-import { Tag } from './pages/Tag';
-import { About } from './pages/About';
-import { Contact } from './pages/Contact';
-import { Terms } from './pages/Terms';
-import { Privacy } from './pages/Privacy';
-import { EditorialPolicy } from './pages/EditorialPolicy';
-import { Disclaimer } from './pages/Disclaimer';
 import { NotFound } from './pages/NotFound';
+
+const Author = lazy(() => import('./pages/Author').then((m) => ({ default: m.Author })));
+const Tag = lazy(() => import('./pages/Tag').then((m) => ({ default: m.Tag })));
+const About = lazy(() => import('./pages/About').then((m) => ({ default: m.About })));
+const Contact = lazy(() => import('./pages/Contact').then((m) => ({ default: m.Contact })));
+const Terms = lazy(() => import('./pages/Terms').then((m) => ({ default: m.Terms })));
+const Privacy = lazy(() => import('./pages/Privacy').then((m) => ({ default: m.Privacy })));
+const EditorialPolicy = lazy(() => import('./pages/EditorialPolicy').then((m) => ({ default: m.EditorialPolicy })));
+const Disclaimer = lazy(() => import('./pages/Disclaimer').then((m) => ({ default: m.Disclaimer })));
 
 const Markets = lazy(() => import('./pages/Markets').then((m) => ({ default: m.Markets })));
 const MarketDetail = lazy(() => import('./pages/MarketDetail').then((m) => ({ default: m.MarketDetail })));
@@ -171,7 +172,7 @@ function createLanguageSubtree(lang: typeof defaultLangObj): RouteRecord {
       },
       {
         path: 'authors/:slug',
-        element: <Author />,
+        element: withSuspense(Author),
         loader: async ({ params, request }) => {
           const slug = params.slug;
           if (!slug) {
@@ -196,15 +197,15 @@ function createLanguageSubtree(lang: typeof defaultLangObj): RouteRecord {
       },
       {
         path: 'about',
-        element: <About />,
+        element: withSuspense(About),
       },
       {
         path: 'contact',
-        element: <Contact />,
+        element: withSuspense(Contact),
       },
       {
         path: 'terms',
-        element: <Terms />,
+        element: withSuspense(Terms),
       },
       {
         path: 'articles/:slug',
@@ -218,27 +219,29 @@ function createLanguageSubtree(lang: typeof defaultLangObj): RouteRecord {
           if (!article) {
             throw new Response('Not Found', { status: 404 });
           }
-          const allArticles = await loadArticleCards(lang.code);
-          const articleCatId = getArticleCategory(article).category.id;
-          const sortedCandidates = allArticles
-            .filter((a) => a.slug !== slug && a.image !== article.image)
-            .sort((a, b) => {
-              const aSameCat = getArticleCategory(a).category.id === articleCatId;
-              const bSameCat = getArticleCategory(b).category.id === articleCatId;
-              if (aSameCat && !bSameCat) return -1;
-              if (!aSameCat && bSameCat) return 1;
-              return new Date(b.date).getTime() - new Date(a.date).getTime();
-            });
+          const relatedArticles: Awaited<ReturnType<typeof loadArticleCards>> = [];
+          if (typeof window === 'undefined') {
+            const allArticles = await loadArticleCards(lang.code);
+            const articleCatId = getArticleCategory(article).category.id;
+            const sortedCandidates = allArticles
+              .filter((a) => a.slug !== slug && a.image !== article.image)
+              .sort((a, b) => {
+                const aSameCat = getArticleCategory(a).category.id === articleCatId;
+                const bSameCat = getArticleCategory(b).category.id === articleCatId;
+                if (aSameCat && !bSameCat) return -1;
+                if (!aSameCat && bSameCat) return 1;
+                return new Date(b.date).getTime() - new Date(a.date).getTime();
+              });
 
-          // Defensively ensure 100% unique images across all related article cards
-          const seenImages = new Set<string>();
-          if (article.image) seenImages.add(article.image);
-          const relatedArticles: typeof allArticles = [];
-          for (const cand of sortedCandidates) {
-            if (relatedArticles.length >= 3) break;
-            if (cand.image && seenImages.has(cand.image)) continue;
-            if (cand.image) seenImages.add(cand.image);
-            relatedArticles.push(cand);
+            // Defensively ensure 100% unique images across all related article cards
+            const seenImages = new Set<string>();
+            if (article.image) seenImages.add(article.image);
+            for (const cand of sortedCandidates) {
+              if (relatedArticles.length >= 3) break;
+              if (cand.image && seenImages.has(cand.image)) continue;
+              if (cand.image) seenImages.add(cand.image);
+              relatedArticles.push(cand);
+            }
           }
 
           const url = new URL(request.url);
@@ -253,7 +256,7 @@ function createLanguageSubtree(lang: typeof defaultLangObj): RouteRecord {
       },
       {
         path: 'tags/:tag',
-        element: <Tag />,
+        element: withSuspense(Tag),
         loader: async ({ params, request }) => {
           const tag = params.tag;
           if (!tag) {
@@ -272,15 +275,15 @@ function createLanguageSubtree(lang: typeof defaultLangObj): RouteRecord {
       },
       {
         path: 'privacy',
-        element: <Privacy />,
+        element: withSuspense(Privacy),
       },
       {
         path: 'editorial-policy',
-        element: <EditorialPolicy />,
+        element: withSuspense(EditorialPolicy),
       },
       {
         path: 'disclaimer',
-        element: <Disclaimer />,
+        element: withSuspense(Disclaimer),
       },
       {
         path: 'admin',

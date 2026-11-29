@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useLoaderData, useParams, useLocation, Link } from 'react-router-dom';
+import { Head } from 'vite-react-ssg';
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -78,37 +79,44 @@ export function Article() {
 
     let active = true;
     setIsLoadingArticle(true);
-    Promise.all([loadArticle(slug, language.code), loadArticleCards(language.code)])
-      .then(([loaded, allArticles]) => {
+    loadArticle(slug, language.code)
+      .then((loaded) => {
         if (!active) return;
         if (!loaded) {
           setRawArticle(null);
           setIsLoadingArticle(false);
           return;
         }
-        const articleCatId = getArticleCategory(loaded).category.id;
-        const sortedCandidates = allArticles
-          .filter((a) => a.slug !== slug && a.image !== loaded.image)
-          .sort((a, b) => {
-            const aSameCat = getArticleCategory(a).category.id === articleCatId;
-            const bSameCat = getArticleCategory(b).category.id === articleCatId;
-            if (aSameCat && !bSameCat) return -1;
-            if (!aSameCat && bSameCat) return 1;
-            return new Date(b.date).getTime() - new Date(a.date).getTime();
-          });
-        const seenImages = new Set<string>();
-        if (loaded.image) seenImages.add(loaded.image);
-        const related: ArticleData[] = [];
-        for (const cand of sortedCandidates) {
-          if (related.length >= 3) break;
-          if (cand.image && seenImages.has(cand.image)) continue;
-          if (cand.image) seenImages.add(cand.image);
-          related.push(cand);
-        }
         setRawArticle(loaded);
-        setRelatedArticles(related);
         setAvailableLanguages(getAvailableRealLanguages(slug));
         setIsLoadingArticle(false);
+
+        // Load related articles non-blockingly so SEO & article body render immediately
+        loadArticleCards(language.code)
+          .then((allArticles) => {
+            if (!active) return;
+            const articleCatId = getArticleCategory(loaded).category.id;
+            const sortedCandidates = allArticles
+              .filter((a) => a.slug !== slug && a.image !== loaded.image)
+              .sort((a, b) => {
+                const aSameCat = getArticleCategory(a).category.id === articleCatId;
+                const bSameCat = getArticleCategory(b).category.id === articleCatId;
+                if (aSameCat && !bSameCat) return -1;
+                if (!aSameCat && bSameCat) return 1;
+                return new Date(b.date).getTime() - new Date(a.date).getTime();
+              });
+            const seenImages = new Set<string>();
+            if (loaded.image) seenImages.add(loaded.image);
+            const related: ArticleData[] = [];
+            for (const cand of sortedCandidates) {
+              if (related.length >= 3) break;
+              if (cand.image && seenImages.has(cand.image)) continue;
+              if (cand.image) seenImages.add(cand.image);
+              related.push(cand);
+            }
+            setRelatedArticles(related);
+          })
+          .catch(() => {});
       })
       .catch(() => {
         if (active) {
@@ -189,13 +197,22 @@ export function Article() {
   };
 
   if (isLoadingArticle) {
+    const fallbackTitle = slug ? `${slug.replace(/-/g, ' ')} — Questo` : 'Questo';
     return (
-      <div className="max-w-4xl mx-auto py-16 space-y-6 animate-pulse">
-        <div className="h-4 w-48 bg-editorial-surface-subtle rounded" />
-        <div className="h-10 w-3/4 bg-editorial-surface-subtle rounded" />
-        <div className="h-5 w-full bg-editorial-surface-subtle rounded" />
-        <div className="h-64 w-full bg-editorial-surface-subtle rounded" />
-      </div>
+      <>
+        <Head>
+          <html lang={language.code} dir={language.dir} />
+          <title>{fallbackTitle}</title>
+          <meta name="description" content="Editorial journalism, essays, and deep-dive analysis from Questo Magazine." />
+          <meta name="keywords" content="Questo, editorial journalism, essays, analysis" />
+        </Head>
+        <div className="max-w-4xl mx-auto py-16 space-y-6 animate-pulse">
+          <div className="h-4 w-48 bg-editorial-surface-subtle rounded" />
+          <div className="h-10 w-3/4 bg-editorial-surface-subtle rounded" />
+          <div className="h-5 w-full bg-editorial-surface-subtle rounded" />
+          <div className="h-64 w-full bg-editorial-surface-subtle rounded" />
+        </div>
+      </>
     );
   }
 
