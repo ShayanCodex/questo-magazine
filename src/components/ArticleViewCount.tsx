@@ -30,12 +30,8 @@ function useAnimatedNumber(
   const isSsr = typeof window === 'undefined';
   const initialMountRef = useRef(true);
 
-  // On client, start slightly below target on mount for smooth entrance animation
-  const [displayValue, setDisplayValue] = useState<number>(() => {
-    if (isSsr || !animateOnMount || target <= 2) return target;
-    const offset = Math.min(18, Math.max(2, Math.floor(target * 0.015)));
-    return Math.max(1, target - offset);
-  });
+  // Initialize identically on SSR and first client render to prevent React hydration mismatch (#418)
+  const [displayValue, setDisplayValue] = useState<number>(target);
 
   const currentValRef = useRef(displayValue);
   currentValRef.current = displayValue;
@@ -44,9 +40,12 @@ function useAnimatedNumber(
     if (isSsr) return;
 
     // Check if value actually changed
-    if (target === currentValRef.current && !initialMountRef.current) return;
+    if (target === currentValRef.current && (!initialMountRef.current || !animateOnMount || target <= 2)) return;
 
-    const startValue = currentValRef.current;
+    const offset = initialMountRef.current && animateOnMount && target > 2
+      ? Math.min(18, Math.max(2, Math.floor(target * 0.015)))
+      : 0;
+    const startValue = offset > 0 ? Math.max(1, target - offset) : currentValRef.current;
     const diff = target - startValue;
     if (diff === 0) return;
 

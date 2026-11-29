@@ -228,7 +228,7 @@ export function Article() {
 
   const canonicalPath = article.isFallback ? `/articles/${article.slug}` : pathname;
 
-  const currentUrl = typeof window !== 'undefined' ? window.location.href : `https://questo-blog.netlify.app/articles/${article.slug}`;
+  const currentUrl = `https://questo-blog.netlify.app${pathname.startsWith('/') ? pathname : `/${pathname}`}`;
   const shareTwitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(article.title)}&url=${encodeURIComponent(currentUrl)}`;
   const shareLinkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(currentUrl)}`;
   const shareWhatsAppUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(`${article.title} - ${currentUrl}`)}`;

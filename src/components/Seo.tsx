@@ -66,7 +66,9 @@ export function Seo({
     ? (import.meta.env.VITE_SITE_URL || import.meta.env.SITE_URL)
     : '';
   const siteUrl = (envUrl || siteConfig.url || 'https://questo-blog.netlify.app').replace(/\/+$/, '');
-  const pageTitle = `${title} — ${siteConfig.name}`;
+  const normalizedTitle = title.trim();
+  const hasBrand = normalizedTitle.toLowerCase().includes(siteConfig.name.toLowerCase());
+  const pageTitle = hasBrand ? normalizedTitle : `${normalizedTitle} — ${siteConfig.name}`;
   const canonicalUrl = getCanonicalUrl(canonicalPath || pathname);
 
   const ogImage = image

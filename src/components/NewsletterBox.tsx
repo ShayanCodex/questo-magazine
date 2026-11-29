@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, useEffect, type FormEvent } from 'react';
 import { EnvelopeIcon, CheckCircleIcon, RssIcon } from '@heroicons/react/24/outline';
 import { useLanguage } from '../lib/lang-context';
 
@@ -7,16 +7,17 @@ const STORAGE_KEY = 'questo_newsletter_email';
 export function NewsletterBox() {
   const { language } = useLanguage();
   const [email, setEmail] = useState('');
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'subscribed'>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        if (localStorage.getItem(STORAGE_KEY)) return 'subscribed';
-      } catch {
-        // Ignore storage errors
+  const [status, setStatus] = useState<'idle' | 'submitting' | 'subscribed'>('idle');
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(STORAGE_KEY)) {
+        setStatus('subscribed');
       }
+    } catch {
+      // Ignore storage errors
     }
-    return 'idle';
-  });
+  }, []);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
