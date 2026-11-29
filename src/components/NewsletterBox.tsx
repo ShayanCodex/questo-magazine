@@ -1,5 +1,5 @@
 import { useState, useEffect, type FormEvent } from 'react';
-import { EnvelopeIcon, CheckCircleIcon, RssIcon } from '@heroicons/react/24/outline';
+import { CheckCircleIcon } from '@heroicons/react/24/outline';
 import { useLanguage } from '../lib/lang-context';
 
 const STORAGE_KEY = 'questo_newsletter_email';
@@ -66,69 +66,70 @@ export function NewsletterBox() {
   return (
     <section
       aria-label="Newsletter subscription"
-      className="p-6 sm:p-8 rounded-2xl border border-editorial-border bg-editorial-surface-subtle/60 space-y-4"
+      className="relative overflow-hidden rounded-2xl bg-[#0e0e0e] text-white"
     >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1.5 max-w-xl">
-          <div className="inline-flex items-center gap-2 text-xs font-sans font-semibold uppercase tracking-widest text-editorial-muted">
-            <EnvelopeIcon className="h-4 w-4" />
-            <span>Questo Dispatch</span>
-          </div>
-          <h3 className="font-display text-xl sm:text-2xl font-bold text-editorial-text">
+      <div className="absolute inset-0 z-0">
+        <img
+          src="/images/newsletter-bg.jpg"
+          alt="Vintage typewriter and editorial notebook"
+          loading="lazy"
+          className="w-full h-full object-cover object-center opacity-50 contrast-105 select-none"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0e0e0e]/85 via-[#0e0e0e]/65 to-[#0e0e0e]/90" />
+      </div>
+
+      <div className="relative z-10 px-6 py-10 sm:px-10 sm:py-12 text-center max-w-xl mx-auto space-y-5">
+        <div className="space-y-1.5">
+          <h3 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
             {title}
           </h3>
-          <p className="text-sm font-sans text-editorial-muted leading-relaxed">
+          <p className="text-sm font-sans text-neutral-300 leading-relaxed">
             {subtitle}
           </p>
         </div>
 
-        <a
-          href="/feed.xml"
-          className="inline-flex items-center gap-1.5 self-start sm:self-center px-3.5 py-2 rounded-full border border-editorial-border bg-editorial-surface text-xs font-sans font-medium text-editorial-text hover:border-editorial-text transition-colors shrink-0"
-        >
-          <RssIcon className="h-3.5 w-3.5" />
-          <span>RSS Feed</span>
-        </a>
-      </div>
-
-      {status === 'subscribed' ? (
-        <div className="flex items-center gap-2 text-sm font-sans font-medium text-emerald-600 dark:text-emerald-400 pt-1">
-          <CheckCircleIcon className="h-5 w-5 shrink-0" />
-          <span>
-            {language.code === 'ur'
-              ? 'آپ کامیابی سے سبسکرائب ہو چکے ہیں۔'
-              : language.code === 'ar'
-                ? 'تم اشتراكك بنجاح.'
-                : 'You are subscribed to Questo Dispatch.'}
-          </span>
-        </div>
-      ) : (
-        <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-2.5 pt-1">
-          <label htmlFor="questo-newsletter-email" className="sr-only">
-            Email address
-          </label>
-          <input
-            id="questo-newsletter-email"
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@domain.com"
-            className="flex-1 min-w-0 px-4 py-2.5 rounded-full border border-editorial-border bg-editorial-surface text-sm font-sans text-editorial-text placeholder:text-editorial-muted focus:outline-none focus:border-editorial-text"
-          />
-          <button
-            type="submit"
-            disabled={status === 'submitting'}
-            className="px-6 py-2.5 rounded-full bg-editorial-text text-editorial-bg text-sm font-sans font-semibold hover:opacity-90 transition-opacity disabled:opacity-60 cursor-pointer shrink-0"
+        {status === 'subscribed' ? (
+          <div className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-emerald-950/85 border border-emerald-400/50 text-sm font-sans font-medium text-emerald-100">
+            <CheckCircleIcon className="h-5 w-5 shrink-0 text-emerald-400" />
+            <span>
+              {language.code === 'ur'
+                ? 'آپ کامیابی سے سبسکرائب ہو چکے ہیں۔'
+                : language.code === 'ar'
+                  ? 'تم اشتراكك بنجاح.'
+                  : 'You are subscribed to Questo Dispatch.'}
+            </span>
+          </div>
+        ) : (
+          <form
+            onSubmit={handleSubmit}
+            className="flex flex-col sm:flex-row items-stretch sm:items-center bg-white rounded-2xl sm:rounded-full p-1 max-w-md mx-auto shadow-[0_10px_30px_rgba(0,0,0,0.6)]"
           >
-            {language.code === 'ur'
-              ? 'سبسکرائب کریں'
-              : language.code === 'ar'
-                ? 'اشترك'
-                : 'Subscribe'}
-          </button>
-        </form>
-      )}
+            <label htmlFor="questo-newsletter-email" className="sr-only">
+              Email address
+            </label>
+            <input
+              id="questo-newsletter-email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Enter your email address"
+              className="flex-1 min-w-0 px-4 sm:px-5 py-2.5 bg-transparent border-0 text-sm font-sans text-neutral-900 placeholder:text-neutral-400 focus:outline-none"
+            />
+            <button
+              type="submit"
+              disabled={status === 'submitting'}
+              className="px-6 py-2.5 rounded-xl sm:rounded-full bg-[#c81e2b] hover:bg-[#a91823] text-white text-sm font-sans font-semibold transition-colors disabled:opacity-60 cursor-pointer shrink-0"
+            >
+              {language.code === 'ur'
+                ? 'سبسکرائب کریں'
+                : language.code === 'ar'
+                  ? 'اشترك'
+                  : 'Subscribe'}
+            </button>
+          </form>
+        )}
+      </div>
     </section>
   );
 }

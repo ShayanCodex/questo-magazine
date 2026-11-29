@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../lib/lang-context';
-import { CheckCircleIcon, EnvelopeIcon, ArrowRightIcon } from '@heroicons/react/24/outline';
+import { CheckCircleIcon } from '@heroicons/react/24/outline';
 
 interface NicheTile {
   niche: string;
@@ -176,109 +176,59 @@ const NICHE_COLLAGE: NicheTile[] = [
   },
 ];
 
+const STORAGE_KEY = 'questo_newsletter_email';
+
 export function EditorialDispatch() {
-  const { t, localePath } = useLanguage();
+  const { language, t, localePath } = useLanguage();
   const [email, setEmail] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (email.trim() && email.includes('@')) {
-      setSubmitted(true);
-      setEmail('');
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(STORAGE_KEY)) {
+        setSubmitted(true);
+      }
+    } catch {
+      // Ignore storage errors
     }
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = email.trim();
+    if (!trimmed || !trimmed.includes('@')) return;
+
+    setSubmitting(true);
+    const endpoint = import.meta.env.VITE_NEWSLETTER_ENDPOINT;
+    if (endpoint) {
+      try {
+        await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: trimmed, locale: language.code }),
+        });
+      } catch {
+        // Fallback to local persistence
+      }
+    }
+
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem(STORAGE_KEY, trimmed);
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    setSubmitting(false);
+    setSubmitted(true);
+    setEmail('');
   };
 
   return (
-    <section className="relative left-1/2 right-1/2 -mx-[50vw] w-screen overflow-hidden border-y border-neutral-800 bg-neutral-950 text-white mt-16 sm:mt-24 shadow-2xl">
-      {/* 1. Masthead & Subscription Section with Atmospheric Background Photography */}
-      <div className="relative overflow-hidden">
-        {/* Background Editorial Architectural Photography */}
-        <div className="absolute inset-0 z-0">
-          <img
-            src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2400&q=85"
-            alt="Atmospheric Editorial Architecture"
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            className="w-full h-full object-cover object-center brightness-60 contrast-110 select-none scale-102"
-          />
-          {/* Subtle Frosted Scrim to guarantee supreme contrast and readability */}
-          <div className="absolute inset-0 bg-gradient-to-b from-neutral-950/80 via-neutral-950/70 to-neutral-950/95 backdrop-blur-[3px]" />
-          <div className="absolute inset-0 bg-radial-gradient from-transparent via-neutral-950/40 to-neutral-950/90" />
-        </div>
-
-        {/* Foreground Content Container (Centered Luxury Presentation) */}
-        <div className="relative z-10 max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8 py-14 sm:py-28 space-y-6 sm:space-y-8">
-          {/* Masthead Heading */}
-          <h2 className="font-display font-bold text-3xl sm:text-5xl lg:text-6xl uppercase tracking-tight text-white leading-tight drop-shadow-sm">
-            {t.newsletterTitle}
-          </h2>
-
-          <p className="font-serif text-base sm:text-lg text-neutral-200 leading-relaxed max-w-2xl mx-auto drop-shadow-xs">
-            {t.newsletterSubtitle}
-          </p>
-
-          {/* Awwwards-Style Floating Luxury Input Capsule (Responsive Stack on Mobile, Unified Pill on Desktop) */}
-          <div className="pt-2 max-w-xl mx-auto">
-            {submitted ? (
-              <div className="p-4 sm:p-5 bg-emerald-950/80 border border-emerald-400/60 text-emerald-100 flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-3 text-sm font-sans font-medium tracking-tight rounded-2xl sm:rounded-full shadow-[0_0_30px_rgba(16,185,129,0.25)] backdrop-blur-xl text-center sm:text-left">
-                <div className="flex items-center gap-2.5 sm:gap-3">
-                  <CheckCircleIcon className="h-5 w-5 shrink-0 text-emerald-400" />
-                  <span>{t.newsletterSuccess}</span>
-                </div>
-                <span className="text-xs font-sans text-emerald-300/80 font-normal shrink-0">Active Reader</span>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="relative group">
-                {/* Ambient Backlight Glow on Hover / Focus */}
-                <div className="absolute -inset-1 rounded-3xl sm:rounded-full bg-gradient-to-r from-white/10 via-white/20 to-white/10 blur-lg opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-500 pointer-events-none" />
-
-                {/* Awwwards Unified Glassmorphic Capsule */}
-                <div className="relative flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-0 bg-neutral-950/85 backdrop-blur-2xl border border-white/25 group-hover:border-white/45 focus-within:border-white/70 rounded-2xl sm:rounded-full p-2 shadow-[0_0_50px_rgba(0,0,0,0.9),0_0_20px_rgba(255,255,255,0.06)] focus-within:shadow-[0_0_35px_rgba(255,255,255,0.14)] transition-all duration-300">
-                  <div className="flex items-center flex-1 min-w-0">
-                    <EnvelopeIcon className="h-5 w-5 text-neutral-400 group-focus-within:text-white ms-2.5 sm:ms-4 shrink-0 transition-colors duration-300" />
-                    <input
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder={t.newsletterPlaceholder}
-                      required
-                      className="w-full min-w-0 bg-transparent border-0 outline-none focus:outline-none focus:ring-0 text-white font-sans text-sm sm:text-base placeholder:text-neutral-400 tracking-tight px-3 py-2.5 selection:bg-white selection:text-black"
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    className="w-full sm:w-auto justify-center rounded-xl sm:rounded-full px-5 sm:px-7 py-3 sm:py-3.5 bg-white text-neutral-950 font-sans font-bold text-xs uppercase tracking-tight hover:bg-neutral-100 hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 flex items-center gap-2 group/btn shadow-[0_4px_25px_rgba(255,255,255,0.22)] shrink-0 cursor-pointer"
-                  >
-                    <span>{t.newsletterButton}</span>
-                    <ArrowRightIcon className="h-3.5 w-3.5 transition-transform duration-300 group-hover/btn:translate-x-1 rtl:rotate-180 rtl:group-hover/btn:-translate-x-1" />
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
-
-          {/* Trust Badges Footer with Rounded-Full Tags & Tight Tracking */}
-          <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white/[0.06] border border-white/15 text-xs font-sans text-neutral-200 rounded-full tracking-tight backdrop-blur-md">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 inline-block animate-pulse"></span>
-              <span>{t.newsletterBullet1 || 'Delivered every Sunday'}</span>
-            </span>
-            <span className="inline-flex items-center px-3.5 py-1.5 bg-white/[0.06] border border-white/15 text-xs font-sans text-neutral-200 rounded-full tracking-tight backdrop-blur-md">
-              {t.newsletterBullet2 || 'Unsubscribe anytime'}
-            </span>
-            <span className="inline-flex items-center px-3.5 py-1.5 bg-white/[0.06] border border-white/15 text-xs font-sans text-neutral-200 rounded-full tracking-tight backdrop-blur-md">
-              {t.newsletterBullet3 || '1,500+ Curated Readers'}
-            </span>
-            <span className="hidden sm:inline-flex items-center px-3.5 py-1.5 bg-white/[0.08] border border-white/20 text-xs font-sans text-white/90 rounded-full tracking-tight backdrop-blur-md">
-              Human Curated • 100% Essays
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* 2. Full-Width 20-Tile Visual Collage Grid (Divisible by 2, 4, and 5 across all breakpoints, clickable to Blogs) */}
-      <div className="border-t border-white/10 bg-black">
+    <section className="relative left-1/2 right-1/2 -mx-[50vw] w-screen overflow-hidden bg-black text-white mt-16 sm:mt-24 -mb-6 sm:-mb-10">
+      {/* 1. Upper Section: Full-Width 20-Tile Visual Collage Grid */}
+      <div className="border-t border-neutral-800 bg-black">
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 w-full">
           {NICHE_COLLAGE.map((item) => (
             <Link
@@ -318,6 +268,83 @@ export function EditorialDispatch() {
               <div className="absolute inset-0 border border-transparent group-hover:border-white/40 shadow-none group-hover:shadow-[0_0_25px_rgba(255,255,255,0.08)] pointer-events-none transition-all duration-300" />
             </Link>
           ))}
+        </div>
+      </div>
+
+      {/* 2. Bottom Newsletter Banner Directly Above Footer (Curved Arch + Typewriter Bg, Input/Title/Button Only) */}
+      <div className="relative overflow-hidden bg-[#0e0e0e]">
+        {/* Curved Arch Transition from Collage */}
+        <div className="relative z-20 w-full overflow-hidden leading-none pointer-events-none bg-black">
+          <svg
+            viewBox="0 0 1440 48"
+            preserveAspectRatio="none"
+            className="block w-full h-7 sm:h-11 text-[#0e0e0e]"
+            aria-hidden="true"
+          >
+            <path
+              d="M0,48 Q720,-16 1440,48 L1440,48 L0,48 Z"
+              fill="currentColor"
+            />
+          </svg>
+        </div>
+
+        {/* Typewriter Editorial Background Photography */}
+        <div className="relative">
+          <div className="absolute inset-0 z-0">
+            <img
+              src="/images/newsletter-bg.jpg"
+              alt="Vintage typewriter and editorial notebook"
+              loading="lazy"
+              className="w-full h-full object-cover object-center opacity-55 contrast-105 select-none"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#0e0e0e]/90 via-[#0e0e0e]/60 to-[#0e0e0e]/90" />
+          </div>
+
+          {/* Centered Clean Form: Title, Subtitle, Input + Button Only (Zero Tags) */}
+          <div className="relative z-10 max-w-2xl mx-auto text-center px-4 sm:px-6 py-16 sm:py-24 space-y-6">
+            <div className="space-y-2.5">
+              <h2 className="font-display font-bold text-3xl sm:text-4xl lg:text-[42px] tracking-tight text-white leading-tight drop-shadow-sm">
+                {t.newsletterTitle}
+              </h2>
+              <p className="font-sans text-sm sm:text-base text-neutral-300 leading-relaxed max-w-lg mx-auto">
+                {t.newsletterSubtitle}
+              </p>
+            </div>
+
+            <div className="pt-1 max-w-md mx-auto">
+              {submitted ? (
+                <div className="p-4 bg-emerald-950/85 border border-emerald-400/50 text-emerald-100 flex items-center justify-center gap-2.5 text-sm font-sans font-medium rounded-full backdrop-blur-md">
+                  <CheckCircleIcon className="h-5 w-5 shrink-0 text-emerald-400" />
+                  <span>{t.newsletterSuccess}</span>
+                </div>
+              ) : (
+                <form
+                  onSubmit={handleSubmit}
+                  className="flex flex-col sm:flex-row items-stretch sm:items-center bg-white rounded-2xl sm:rounded-full p-1 shadow-[0_12px_40px_rgba(0,0,0,0.65)]"
+                >
+                  <label htmlFor="questo-dispatch-email" className="sr-only">
+                    {t.newsletterPlaceholder}
+                  </label>
+                  <input
+                    id="questo-dispatch-email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder={t.newsletterPlaceholder}
+                    required
+                    className="flex-1 min-w-0 bg-transparent border-0 outline-none focus:outline-none focus:ring-0 text-neutral-900 font-sans text-sm placeholder:text-neutral-400 px-4 sm:px-5 py-2.5"
+                  />
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="rounded-xl sm:rounded-full px-6 py-2.5 bg-[#c81e2b] hover:bg-[#a91823] text-white font-sans font-semibold text-sm transition-colors disabled:opacity-60 shrink-0 cursor-pointer"
+                  >
+                    {t.newsletterButton}
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </section>
