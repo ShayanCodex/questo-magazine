@@ -150,15 +150,41 @@ export const AUTHORS: Record<string, Author> = {
       twitter: 'https://x.com',
     },
   },
+  'eleanor-thompson': {
+    slug: 'eleanor-thompson',
+    name: 'Eleanor Thompson',
+    role: 'Cultural Heritage & Urban History Editor',
+    location: 'Edinburgh, United Kingdom',
+    bio: 'Editorial researcher covering civic history, regional geography, institutional archives, and documentary literature.',
+    avatar: 'https://images.unsplash.com/photo-1544725176-7c40e5a71c5e?auto=format&fit=crop&w=400&q=80',
+    socials: {
+      website: 'https://questo-blog.netlify.app',
+    },
+  },
+  'ava-morales': {
+    slug: 'ava-morales',
+    name: 'Ava Morales',
+    role: 'Science, Environment & Society Correspondent',
+    location: 'Madrid, Spain',
+    bio: 'Science writer examining climate systems, public policy, biological sciences, and global infrastructure.',
+    avatar: 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=400&q=80',
+    socials: {
+      website: 'https://questo-blog.netlify.app',
+    },
+  },
 };
+
+function normalizeAuthorName(name: string): string {
+  return name.trim().toLowerCase().replace(/[’‘`]/g, "'");
+}
 
 export function getAuthorBySlug(slug: string): Author | undefined {
   return AUTHORS[slug];
 }
 
 export function getAuthorByName(name: string): Author | undefined {
-  const normalized = name.trim().toLowerCase();
-  return Object.values(AUTHORS).find((a) => a.name.toLowerCase() === normalized);
+  const normalized = normalizeAuthorName(name);
+  return Object.values(AUTHORS).find((a) => normalizeAuthorName(a.name) === normalized);
 }
 
 export function authorNameToSlug(name: string): string {

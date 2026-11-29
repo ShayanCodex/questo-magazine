@@ -29,6 +29,7 @@ import { ThemeToggle } from './ThemeToggle';
 const SearchModal = lazy(() => import('./SearchModal').then((m) => ({ default: m.SearchModal })));
 const ReadingListDrawer = lazy(() => import('./ReadingListDrawer').then((m) => ({ default: m.ReadingListDrawer })));
 import { AnalyticsTracker } from './AnalyticsTracker';
+import { ConsentBanner } from './ConsentBanner';
 import { QuestoLogo } from './QuestoLogo';
 import { CATEGORIES, getCategoryShortName, getCategoryName, getSubcategoryName, formatTopicName } from '../lib/categories';
 import { cn } from '../lib/utils';
@@ -468,11 +469,6 @@ export function Layout({ tags = [], searchIndex = [] }: LayoutProps) {
                     {t.privacyDisclosures || 'Privacy Disclosures'}
                   </Link>
                 </li>
-                <li>
-                  <Link to={localePath('/admin')} className="hover:text-editorial-text transition-colors text-accent">
-                    {t.editorialCms || 'Editorial CMS'}
-                  </Link>
-                </li>
               </ul>
             </div>
 
@@ -551,11 +547,6 @@ export function Layout({ tags = [], searchIndex = [] }: LayoutProps) {
               >
                 {t.privacyDisclosures || 'Privacy'}
               </Link>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>{t.edgeVerified || 'Edge Verified • Cloudflare Pages'}</span>
             </div>
           </div>
         </div>
@@ -876,6 +867,8 @@ export function Layout({ tags = [], searchIndex = [] }: LayoutProps) {
       >
         <ChevronUpIcon className="h-5 w-5" />
       </button>
+
+      <ConsentBanner />
     </div>
   );
 }

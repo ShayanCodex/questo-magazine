@@ -102,7 +102,7 @@ export function EditorialPolicy() {
               3. Open Public Inquiries & Corrections Desk
             </h2>
             <p className="text-editorial-muted">
-              We welcome critical reader feedback and factual scrutiny. To report an error or request verification of a source citation, contact our editorial desk directly at <span className="text-editorial-text font-mono font-medium">editorial@questo-magazine.org</span>. All inquiries receive formal review within 48 hours.
+              We welcome critical reader feedback and factual scrutiny. To report an error or request verification of a source citation, contact our editorial desk directly at <span className="text-editorial-text font-mono font-medium">editor@questo-magazine.org</span>. All inquiries receive formal review within 48 hours.
             </p>
           </div>
         </section>

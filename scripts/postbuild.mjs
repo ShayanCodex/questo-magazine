@@ -271,7 +271,7 @@ ${hreflangs}
 /**
  * 6. Sitemap: Tags Collection
  */
-function generateTagsSitemap(baseUrl, languages, defaultLang, tags) {
+function generateTagsSitemaps(baseUrl, languages, defaultLang, tags, maxUrlsPerSitemap = 25000) {
   const entries = [];
   const today = '2026-11-15';
 
@@ -293,7 +293,15 @@ ${hreflangs}
     }
   }
 
-  return wrapUrlset(entries);
+  const chunks = [];
+  for (let i = 0; i < entries.length; i += maxUrlsPerSitemap) {
+    chunks.push({
+      filename: `sitemap-tags-${chunks.length + 1}.xml.gz`,
+      content: wrapUrlset(entries.slice(i, i + maxUrlsPerSitemap)),
+      gzip: true,
+    });
+  }
+  return chunks;
 }
 
 /**
@@ -500,8 +508,14 @@ function run() {
     { filename: 'sitemap-categories.xml', content: generateCategoriesSitemap(baseUrl, languages, defaultLang, articles) },
     { filename: 'sitemap-authors.xml', content: generateAuthorsSitemap(baseUrl, languages, defaultLang, articles) },
     { filename: 'sitemap-markets.xml', content: generateMarketsSitemap(baseUrl, languages, defaultLang) },
-    { filename: 'sitemap-tags.xml.gz', content: generateTagsSitemap(baseUrl, languages, defaultLang, tags), gzip: true },
+    ...generateTagsSitemaps(baseUrl, languages, defaultLang, tags),
   ];
+
+  // Clean up legacy single sitemap-tags.xml.gz if present
+  for (const dir of [distDir, publicDir]) {
+    const legacyTagsGz = path.join(dir, 'sitemap-tags.xml.gz');
+    if (fs.existsSync(legacyTagsGz)) fs.unlinkSync(legacyTagsGz);
+  }
 
   for (const sm of sitemaps) {
     const distPath = path.join(distDir, sm.filename);

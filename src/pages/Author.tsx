@@ -12,7 +12,8 @@ import { Breadcrumbs } from '../components/Breadcrumbs';
 import { LazyImage } from '../components/LazyImage';
 import { formatDate, calculateReadingTime, loadArticleCards } from '../lib/content';
 import { getArticleCategory, getCategoryShortName } from '../lib/categories';
-import { type Author, getAuthorBySlug, AUTHORS } from '../data/authors';
+import { type Author, getAuthorBySlug } from '../data/authors';
+import { NotFound } from './NotFound';
 
 interface AuthorLoaderData {
   author: Author;
@@ -28,24 +29,29 @@ export function Author() {
 
   const author =
     loaderData?.author ||
-    (slug ? getAuthorBySlug(slug) : undefined) ||
-    Object.values(AUTHORS)[0];
+    (slug ? getAuthorBySlug(slug) : undefined);
   const pathname = loaderData?.pathname || location.pathname;
   const [articles, setArticles] = useState<ArticleData[]>(loaderData?.articles || []);
 
   useEffect(() => {
+    if (!author) return;
     let active = true;
+    const normTarget = author.name.toLowerCase().replace(/[’‘`]/g, "'");
     loadArticleCards(language.code).then((all) => {
       if (!active) return;
       const filtered = all.filter(
-        (a) => a.author.toLowerCase() === author.name.toLowerCase()
+        (a) => a.author.toLowerCase().replace(/[’‘`]/g, "'") === normTarget
       );
       if (filtered.length > 0) setArticles(filtered);
     }).catch(() => {});
     return () => {
       active = false;
     };
-  }, [author.name, language.code]);
+  }, [author, language.code]);
+
+  if (!author) {
+    return <NotFound />;
+  }
 
   const breadcrumbs: BreadcrumbItem[] = [
     { label: t.home, href: localePath('/') },

@@ -279,7 +279,14 @@ export function Article() {
             articleUpdated={article.updated}
             articleAuthor={article.author}
             availableLanguages={availableLanguages}
-            noIndex={article.isFallback}
+            noIndex={
+              article.isFallback ||
+              Boolean(
+                article.body?.some(
+                  (b) => typeof b.text === 'string' && /adapts factual reference material from wikipedia/i.test(b.text)
+                )
+              )
+            }
             breadcrumbsJsonLd={createBreadcrumbJsonLd(breadcrumbs)}
             keywords={article.tags}
           />

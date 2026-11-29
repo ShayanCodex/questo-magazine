@@ -183,8 +183,9 @@ function createLanguageSubtree(lang: typeof defaultLangObj): RouteRecord {
             throw new Response('Not Found', { status: 404 });
           }
           const allArticles = await loadArticleCards(lang.code);
+          const normAuthor = author.name.toLowerCase().replace(/[’‘`]/g, "'");
           const filtered = allArticles.filter(
-            (a) => a.author.toLowerCase() === author.name.toLowerCase()
+            (a) => a.author.toLowerCase().replace(/[’‘`]/g, "'") === normAuthor
           );
           const url = new URL(request.url);
           return {

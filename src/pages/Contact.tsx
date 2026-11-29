@@ -15,6 +15,7 @@ export function Contact() {
   const content = CONTACT_PAGE[language.code] || CONTACT_PAGE.en;
 
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -28,11 +29,25 @@ export function Contact() {
     { label: content.breadcrumb },
   ];
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (formData.name && formData.email && formData.pitchTitle && formData.synopsis) {
-      setSubmitted(true);
+    if (!formData.name || !formData.email || !formData.pitchTitle || !formData.synopsis) return;
+
+    setSubmitting(true);
+    const endpoint = import.meta.env.VITE_CONTACT_ENDPOINT;
+    if (endpoint) {
+      try {
+        await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(formData),
+        });
+      } catch {
+        // Fallback to mailto link shown in confirmation state
+      }
     }
+    setSubmitting(false);
+    setSubmitted(true);
   };
 
   return (
@@ -82,16 +97,24 @@ export function Contact() {
           <p className="font-serif text-sm text-editorial-muted max-w-md mx-auto">
             {content.successDesc(formData.name, formData.pitchTitle)}
           </p>
-          <button
-            type="button"
-            onClick={() => {
-              setSubmitted(false);
-              setFormData({ name: '', email: '', category: 'architecture-and-space', pitchTitle: '', synopsis: '' });
-            }}
-            className="px-5 py-2 text-xs font-sans font-semibold uppercase tracking-wider rounded-full border border-editorial-border hover:border-editorial-text transition-colors cursor-pointer"
-          >
-            {content.submitAnother}
-          </button>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <a
+              href={`mailto:editor@questo-magazine.org?subject=${encodeURIComponent(`[Pitch] ${formData.pitchTitle}`)}&body=${encodeURIComponent(`Name: ${formData.name}\nEmail: ${formData.email}\nCategory: ${formData.category}\n\n${formData.synopsis}`)}`}
+              className="px-5 py-2 text-xs font-sans font-semibold uppercase tracking-wider rounded-full bg-editorial-text text-editorial-bg hover:opacity-90 transition-opacity"
+            >
+              Send via Email Client
+            </a>
+            <button
+              type="button"
+              onClick={() => {
+                setSubmitted(false);
+                setFormData({ name: '', email: '', category: 'architecture-and-space', pitchTitle: '', synopsis: '' });
+              }}
+              className="px-5 py-2 text-xs font-sans font-semibold uppercase tracking-wider rounded-full border border-editorial-border hover:border-editorial-text transition-colors cursor-pointer"
+            >
+              {content.submitAnother}
+            </button>
+          </div>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="p-6 sm:p-8 rounded-2xl border border-editorial-border bg-editorial-surface shadow-xs space-y-6">
@@ -176,10 +199,11 @@ export function Contact() {
 
           <button
             type="submit"
-            className="w-full py-3 px-6 rounded-lg bg-editorial-text text-editorial-bg hover:opacity-90 font-sans text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm"
+            disabled={submitting}
+            className="w-full py-3 px-6 rounded-lg bg-editorial-text text-editorial-bg hover:opacity-90 disabled:opacity-60 font-sans text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm"
           >
             <PaperAirplaneIcon className="h-4 w-4 rtl:rotate-180" />
-            <span>{content.submitButton}</span>
+            <span>{submitting ? 'Sending...' : content.submitButton}</span>
           </button>
         </form>
       )}

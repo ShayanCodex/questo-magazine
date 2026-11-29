@@ -46,8 +46,8 @@ export function Privacy() {
 
       {/* Content Sections */}
       <div className="space-y-10 font-sans text-editorial-text text-sm sm:text-base leading-relaxed">
-        {/* Section 1: Zero-Cookie Architecture */}
-        <section className="space-y-3 bg-editorial-surface border border-editorial-border p-6 rounded-xl shadow-xs">
+        {/* Section 1: Advertising & Cookie Disclosures */}
+        <section className="space-y-4 bg-editorial-surface border border-editorial-border p-6 rounded-xl shadow-xs">
           <div className="flex items-center gap-2 text-editorial-text font-bold">
             <LockClosedIcon className="h-4 w-4" />
             <h2 className="text-base sm:text-lg uppercase tracking-wider">{content.cookieTitle}</h2>
@@ -55,6 +55,25 @@ export function Privacy() {
           <p className="text-editorial-muted leading-relaxed">
             {content.cookieDesc}
           </p>
+          <div className="flex flex-wrap gap-3 pt-1 text-xs font-sans">
+            <a
+              href="https://adssettings.google.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline text-editorial-text hover:text-accent transition-colors"
+            >
+              Google Ads Settings
+            </a>
+            <span className="text-editorial-muted">•</span>
+            <a
+              href="https://optout.networkadvertising.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline text-editorial-text hover:text-accent transition-colors"
+            >
+              NAI Opt-Out
+            </a>
+          </div>
         </section>
 
         {/* Section 2: LocalStorage Usage */}
