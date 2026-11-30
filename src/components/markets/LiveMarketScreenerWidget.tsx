@@ -184,16 +184,16 @@ export function LiveMarketScreenerWidget() {
   return (
     <div className="rounded-xl border border-editorial-border bg-editorial-surface p-5 sm:p-6 space-y-5 shadow-2xs">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-editorial-border/60 pb-4">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-accent mb-1">
-            <AdjustmentsHorizontalIcon className="w-4 h-4" />
-            <span>Cross-Asset Market Screener • Live Tape</span>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-editorial-border/60 pb-4 min-w-0">
+        <div className="min-w-0 flex-1 space-y-1">
+          <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-accent min-w-0">
+            <AdjustmentsHorizontalIcon className="w-4 h-4 shrink-0" />
+            <span className="truncate">Cross-Asset Market Screener • Live Tape</span>
           </div>
-          <h2 className="font-display font-bold text-xl sm:text-2xl uppercase tracking-tight text-editorial-text">
+          <h2 className="font-display font-bold text-xl sm:text-2xl uppercase tracking-tight text-editorial-text truncate">
             Multi-Asset Live Market Scanner
           </h2>
-          <p className="font-serif text-xs text-editorial-muted mt-0.5">
+          <p className="font-serif text-xs text-editorial-muted line-clamp-2 leading-relaxed">
             Real-time second-by-second filtering across global equities, commodities, cryptocurrencies, and foreign exchange.
           </p>
         </div>
@@ -201,10 +201,10 @@ export function LiveMarketScreenerWidget() {
         {/* Launch Full Screener Page Link */}
         <Link
           to={localePath('/markets/screener')}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-editorial-surface-subtle border border-editorial-border hover:border-editorial-text text-editorial-text transition-colors text-xs font-semibold self-start sm:self-auto"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-editorial-surface-subtle border border-editorial-border hover:border-editorial-text text-editorial-text transition-colors text-xs font-semibold self-start sm:self-auto whitespace-nowrap shrink-0"
         >
           <span>Open Full Terminal Screener</span>
-          <ArrowTopRightOnSquareIcon className="w-3.5 h-3.5" />
+          <ArrowTopRightOnSquareIcon className="w-3.5 h-3.5 shrink-0" />
         </Link>
       </div>
 
