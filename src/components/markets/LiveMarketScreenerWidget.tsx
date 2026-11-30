@@ -12,7 +12,6 @@ import {
   ArrowTrendingUpIcon,
   ArrowTrendingDownIcon,
   ArrowTopRightOnSquareIcon,
-  AdjustmentsHorizontalIcon,
 } from '@heroicons/react/24/outline';
 
 interface UnifiedAssetRow {
@@ -186,10 +185,6 @@ export function LiveMarketScreenerWidget() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-editorial-border/60 pb-4 min-w-0">
         <div className="min-w-0 flex-1 space-y-1">
-          <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-accent min-w-0">
-            <AdjustmentsHorizontalIcon className="w-4 h-4 shrink-0" />
-            <span className="truncate">Cross-Asset Market Screener • Live Tape</span>
-          </div>
           <h2 className="font-display font-bold text-xl sm:text-2xl uppercase tracking-tight text-editorial-text truncate">
             Multi-Asset Live Market Scanner
           </h2>
