@@ -65,7 +65,7 @@ export function Seo({
   const envUrl = typeof import.meta !== 'undefined' && import.meta.env
     ? (import.meta.env.VITE_SITE_URL || import.meta.env.SITE_URL)
     : '';
-  const siteUrl = (envUrl || siteConfig.url || 'https://questo-blog.netlify.app').replace(/\/+$/, '');
+  const siteUrl = (envUrl || siteConfig.url || 'https://questomag.pages.dev').replace(/\/+$/, '');
   const normalizedTitle = title.trim();
   const hasBrand = normalizedTitle.toLowerCase().includes(siteConfig.name.toLowerCase());
   const pageTitle = hasBrand ? normalizedTitle : `${normalizedTitle} — ${siteConfig.name}`;

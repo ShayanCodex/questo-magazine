@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useTheme } from '../lib/theme-context';
 import { useLanguage } from '../lib/lang-context';
@@ -18,11 +19,11 @@ import { GlobalEconomicCalendar } from '../components/markets/GlobalEconomicCale
 import { FinancialNewsWire } from '../components/markets/FinancialNewsWire';
 import { MarketCoverageSection } from '../components/markets/MarketCoverageSection';
 import {
-  CheckBadgeIcon,
-  SparklesIcon,
   ViewColumnsIcon,
   ChartBarIcon,
   Squares2X2Icon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
 } from '@heroicons/react/24/outline';
 
 export function Markets() {
@@ -39,48 +40,23 @@ export function Markets() {
     { label: t.markets || 'Markets & Financial Intelligence' },
   ];
 
+  const jumpScrollRef = useRef<HTMLDivElement>(null);
+
+  const scrollJump = (direction: 'left' | 'right') => {
+    const el = jumpScrollRef.current;
+    if (!el) return;
+    el.scrollBy({
+      left: direction === 'left' ? -240 : 240,
+      behavior: 'smooth',
+    });
+  };
+
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
     }
   };
-
-  const badgePlatform = isUr
-    ? 'اوپن فنانشل ریسرچ پلیٹ فارم • مرحلہ 1 فعال'
-    : isAr
-    ? 'منصة أبحاث مالية مفتوحة • المرحلة 1 تشغيلية'
-    : isEs
-    ? 'Plataforma Abierta de Investigación Financiera • Fase 1'
-    : isFr
-    ? 'Plateforme Ouverte de Recherche Financière • Phase 1'
-    : isDe
-    ? 'Offene Finanzforschungsplattform • Phase 1'
-    : 'Open Financial Research Platform • Stage 1 Operational';
-
-  const badgeExchanges = isUr
-    ? '32 عالمی اسٹاک ایکسچینجز کا احاطہ'
-    : isAr
-    ? 'متابعة 32 بورصة عالمية'
-    : isEs
-    ? '32 Bolsas Globales Monitoreadas'
-    : isFr
-    ? '32 Bourses Mondiales Suivies'
-    : isDe
-    ? '32 Globale Börsen Verfolgt'
-    : '32 Global Exchanges Tracked';
-
-  const badgeZeroPaywall = isUr
-    ? 'بغیر کسی سبسکرپشن فیس کے مفت'
-    : isAr
-    ? 'خالية تماماً من قيود الدفع'
-    : isEs
-    ? 'Sin Muros de Pago'
-    : isFr
-    ? 'Sans Frais d’Abonnement'
-    : isDe
-    ? 'Ohne Abonnement-Kosten'
-    : 'Zero Subscription Paywalls';
 
   const pageTitle = isUr
     ? 'عالمی مالیاتی مارکیٹ اور تجارتی معلومات'
@@ -124,7 +100,7 @@ export function Markets() {
   ];
 
   return (
-    <div className="space-y-12 max-w-7xl mx-auto font-sans">
+    <div className="space-y-8 sm:space-y-12 max-w-7xl mx-auto font-sans min-w-0 overflow-x-clip">
       <Seo
         title="Worldwide Financial Market Intelligence & Open Research Platform | Questo"
         description="Explore 100% free international capital market metrics, sovereign indicators, foreign exchange rates, cryptocurrency feeds, commodities, and macroeconomic open data."
@@ -135,26 +111,9 @@ export function Markets() {
       <Breadcrumbs items={breadcrumbs} />
 
       {/* Hero Editorial Masthead */}
-      <header className="space-y-6 border-b border-editorial-border pb-8">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-editorial-surface-subtle border border-editorial-border text-accent">
-            <SparklesIcon className="h-3.5 w-3.5" />
-            <span>{badgePlatform}</span>
-          </div>
-
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>{badgeExchanges}</span>
-          </div>
-
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono bg-editorial-surface border border-editorial-border text-editorial-muted">
-            <CheckBadgeIcon className="h-3.5 w-3.5 text-editorial-text" />
-            <span>{badgeZeroPaywall}</span>
-          </div>
-        </div>
-
+      <header className="space-y-5 sm:space-y-6 border-b border-editorial-border pb-6 sm:pb-8">
         <div className="space-y-3">
-          <h1 className="font-display font-bold text-3xl sm:text-5xl lg:text-6xl text-editorial-text uppercase tracking-tight leading-[1.05]">
+          <h1 className="font-display font-bold text-2xl sm:text-5xl lg:text-6xl text-editorial-text uppercase tracking-tight leading-[1.08]">
             {pageTitle}
           </h1>
           <p className="font-serif text-base sm:text-lg text-editorial-muted leading-relaxed max-w-4xl">
@@ -163,12 +122,12 @@ export function Markets() {
         </div>
 
         {/* Dedicated In-Depth Analytics Navigation Hub */}
-        <div className="p-3.5 rounded-xl bg-editorial-surface-subtle border border-editorial-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="text-xs font-mono">
-            <span className="font-bold text-editorial-text uppercase block">
+        <div className="p-3.5 sm:p-4 rounded-xl bg-editorial-surface-subtle border border-editorial-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+          <div className="text-xs font-mono min-w-0 space-y-1">
+            <span className="font-bold text-editorial-text uppercase block truncate">
               ⚡ Dedicated Real-Time Analysis Pages:
             </span>
-            <span className="text-[11px] text-editorial-muted">
+            <span className="text-[11px] text-editorial-muted block line-clamp-2 leading-relaxed">
               Deep dive into second-by-second execution tapes, treemap heatmaps, and institutional terminals.
             </span>
           </div>
@@ -198,24 +157,48 @@ export function Markets() {
           </div>
         </div>
 
-        {/* Quick Nav Jump Anchor Bar */}
+        {/* Quick Nav Jump Anchor Slider */}
         <nav
           aria-label="Market Sections Navigation"
-          className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-editorial-border/60"
+          className="flex items-center gap-2 pt-3 border-t border-editorial-border/60 min-w-0"
         >
-          <span className="text-xs font-semibold uppercase tracking-wider text-editorial-muted me-2">
+          <span className="text-xs font-semibold uppercase tracking-wider text-editorial-muted shrink-0 whitespace-nowrap">
             {jumpToLabel}
           </span>
-          {sections.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => scrollToSection(item.id)}
-              className="px-3 py-1 rounded-full text-xs font-sans font-medium bg-editorial-surface border border-editorial-border hover:border-editorial-text hover:text-editorial-text text-editorial-muted transition-colors cursor-pointer"
-            >
-              {item.label}
-            </button>
-          ))}
+
+          <button
+            type="button"
+            onClick={() => scrollJump('left')}
+            aria-label="Scroll sections left"
+            className="w-7 h-7 rounded-full border border-editorial-border bg-editorial-surface hover:border-editorial-text text-editorial-text flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+          >
+            <ChevronLeftIcon className="w-3.5 h-3.5 rtl:rotate-180" />
+          </button>
+
+          <div
+            ref={jumpScrollRef}
+            className="flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-smooth min-w-0 flex-1 py-0.5"
+          >
+            {sections.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => scrollToSection(item.id)}
+                className="px-3 py-1 rounded-full text-xs font-sans font-medium bg-editorial-surface border border-editorial-border hover:border-editorial-text hover:text-editorial-text text-editorial-muted transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => scrollJump('right')}
+            aria-label="Scroll sections right"
+            className="w-7 h-7 rounded-full border border-editorial-border bg-editorial-surface hover:border-editorial-text text-editorial-text flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+          >
+            <ChevronRightIcon className="w-3.5 h-3.5 rtl:rotate-180" />
+          </button>
         </nav>
       </header>
 

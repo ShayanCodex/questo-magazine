@@ -29,16 +29,32 @@ export function LazyImage({
   const optimizedSrc = optimizeImageUrl(src, desiredWidth);
 
   const [activeSrc, setActiveSrc] = useState(optimizedSrc);
-  const [loaded, setLoaded] = useState(false);
+  const [loaded, setLoaded] = useState(isEager);
   const [error, setError] = useState(false);
   const [inView, setInView] = useState(isEager);
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
+  const prevOptimizedSrcRef = useRef(optimizedSrc);
 
   useEffect(() => {
-    setActiveSrc(optimizeImageUrl(src, desiredWidth));
-    setLoaded(false);
+    if (prevOptimizedSrcRef.current === optimizedSrc) {
+      if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+        setLoaded(true);
+      }
+      return;
+    }
+    prevOptimizedSrcRef.current = optimizedSrc;
+    setActiveSrc(optimizedSrc);
+    setLoaded(isEager);
     setError(false);
-  }, [src, desiredWidth]);
+  }, [optimizedSrc, isEager]);
+
+  useEffect(() => {
+    if (!inView || !imgRef.current) return;
+    if (imgRef.current.complete && imgRef.current.naturalWidth > 0) {
+      setLoaded(true);
+    }
+  }, [inView, activeSrc]);
 
   useEffect(() => {
     if (isEager) {
@@ -95,7 +111,7 @@ export function LazyImage({
       style={aspectRatio ? { aspectRatio } : undefined}
     >
       {/* Lightweight skeleton shimmer while downloading */}
-      {!loaded && (
+      {!loaded && !isEager && (
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-editorial-surface-hover animate-pulse z-10 pointer-events-none"
@@ -104,6 +120,7 @@ export function LazyImage({
 
       {inView && (
         <img
+          ref={imgRef}
           src={activeSrc}
           alt={alt}
           loading={isEager ? 'eager' : 'lazy'}
@@ -120,7 +137,7 @@ export function LazyImage({
           }}
           className={cn(
             'w-full h-full object-cover transition-opacity duration-200 ease-out',
-            loaded ? 'opacity-100' : 'opacity-0',
+            loaded || isEager ? 'opacity-100' : 'opacity-0',
             className
           )}
           {...props}

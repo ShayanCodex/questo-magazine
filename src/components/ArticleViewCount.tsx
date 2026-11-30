@@ -39,6 +39,14 @@ function useAnimatedNumber(
   useEffect(() => {
     if (isSsr) return;
 
+    if (!animateOnMount && initialMountRef.current) {
+      initialMountRef.current = false;
+      if (target !== currentValRef.current) {
+        setDisplayValue(target);
+      }
+      return;
+    }
+
     // Check if value actually changed
     if (target === currentValRef.current && (!initialMountRef.current || !animateOnMount || target <= 2)) return;
 
@@ -172,10 +180,10 @@ export function ArticleViewCount({
     };
   }, [targetSlug, path, compact, loadViews]);
 
-  // Smooth numeric counter animation hook (clean, simple)
+  // Smooth numeric counter animation hook (skip rAF loop on compact cards for zero mount churn)
   const displayValue = useAnimatedNumber(views, {
-    duration: compact ? 450 : 750,
-    animateOnMount: true,
+    duration: compact ? 0 : 750,
+    animateOnMount: !compact,
   });
 
   const { t } = useLanguage();

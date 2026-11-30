@@ -110,16 +110,22 @@ export function Home() {
   const pathname = loaderData.pathname || '/';
   const { language, t, localePath } = useLanguage();
 
-  // Deterministic editorial selection for SSG, rotated client-side on mount/route change
+  // Deterministic editorial selection for SSG; rotate only on subsequent client navigations (prevents double image fetch on mount)
   const initialSections = useMemo<EditorialSections>(
     () => pickEditorialSections(articles, false),
     [articles]
   );
   const [sections, setSections] = useState<EditorialSections>(initialSections);
+  const hasMountedRef = useRef(false);
 
   useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      setSections(initialSections);
+      return;
+    }
     setSections(pickEditorialSections(articles, true));
-  }, [articles, pathname, language.code]);
+  }, [articles, initialSections, pathname, language.code]);
 
   const browseScrollRef = useRef<HTMLDivElement>(null);
   const [canScrollBrowseLeft, setCanScrollBrowseLeft] = useState(false);
@@ -143,8 +149,16 @@ export function Home() {
 
   useEffect(() => {
     checkBrowseScroll();
-    window.addEventListener('resize', checkBrowseScroll);
-    return () => window.removeEventListener('resize', checkBrowseScroll);
+    let rafId = 0;
+    const onResize = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(checkBrowseScroll);
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => {
+      window.removeEventListener('resize', onResize);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
   }, [checkBrowseScroll]);
 
   const sliderArticles = sections.sliderArticles.length > 0 ? sections.sliderArticles : articles.slice(0, 4);
@@ -513,28 +527,44 @@ export function Home() {
       </section>
 
       {/* 6. Latest Chronological Articles & Dispatches (Distinct Categories) */}
-      <LatestArticlesFeed articles={latestFeedArticles} limit={4} />
+      <div className="defer-section">
+        <LatestArticlesFeed articles={latestFeedArticles} limit={4} />
+      </div>
 
       {/* 6b. Multi-Category Showcase & Disciplines Matrix */}
-      <MultiCategoryShowcase articles={multiCategoryArticles} />
+      <div className="defer-section">
+        <MultiCategoryShowcase articles={multiCategoryArticles} />
+      </div>
 
       {/* 7. Curated Architectural Monograph Spotlight */}
-      <EditorialSpotlight />
+      <div className="defer-section">
+        <EditorialSpotlight />
+      </div>
 
       {/* 8. Editorial Disciplines & Pillars */}
-      <EditorialDisciplines />
+      <div className="defer-section">
+        <EditorialDisciplines />
+      </div>
 
       {/* 9. Contributing Critics & Typographers Masthead Strip */}
-      <EditorialMastheadStrip />
+      <div className="defer-section">
+        <EditorialMastheadStrip />
+      </div>
 
       {/* 10. Editorial Manifesto Banner */}
-      <ManifestoBanner />
+      <div className="defer-section">
+        <ManifestoBanner />
+      </div>
 
       {/* 11. Editorial FAQ & Inquiries */}
-      <EditorialFaq />
+      <div className="defer-section">
+        <EditorialFaq />
+      </div>
 
       {/* 12. The Weekly Sunday Dispatch with Editorial Background Image */}
-      <EditorialDispatch />
+      <div className="defer-section">
+        <EditorialDispatch />
+      </div>
     </div>
   );
 }

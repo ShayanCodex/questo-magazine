@@ -37,7 +37,7 @@ export const AUTHORS: Record<string, Author> = {
     socials: {
       twitter: 'https://x.com',
       github: 'https://github.com',
-      website: 'https://questo-blog.netlify.app',
+      website: 'https://questomag.pages.dev',
     },
   },
   'julian-mercer': {
@@ -85,7 +85,7 @@ export const AUTHORS: Record<string, Author> = {
     avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=80',
     socials: {
       twitter: 'https://x.com',
-      website: 'https://questo-blog.netlify.app',
+      website: 'https://questomag.pages.dev',
     },
   },
 
@@ -146,7 +146,7 @@ export const AUTHORS: Record<string, Author> = {
     bio: 'Food systems researcher dedicated to sourdough microbiology, traditional culinary chemistry, and heirloom agricultural biodiversity across the Mediterranean basin.',
     avatar: 'https://images.unsplash.com/photo-1567532939604-b6b5b0db2604?auto=format&fit=crop&w=400&q=80',
     socials: {
-      website: 'https://questo-blog.netlify.app',
+      website: 'https://questomag.pages.dev',
       twitter: 'https://x.com',
     },
   },
@@ -158,7 +158,7 @@ export const AUTHORS: Record<string, Author> = {
     bio: 'Editorial researcher covering civic history, regional geography, institutional archives, and documentary literature.',
     avatar: 'https://images.unsplash.com/photo-1544725176-7c40e5a71c5e?auto=format&fit=crop&w=400&q=80',
     socials: {
-      website: 'https://questo-blog.netlify.app',
+      website: 'https://questomag.pages.dev',
     },
   },
   'ava-morales': {
@@ -169,7 +169,7 @@ export const AUTHORS: Record<string, Author> = {
     bio: 'Science writer examining climate systems, public policy, biological sciences, and global infrastructure.',
     avatar: 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=400&q=80',
     socials: {
-      website: 'https://questo-blog.netlify.app',
+      website: 'https://questomag.pages.dev',
     },
   },
 };

@@ -327,7 +327,7 @@ ${sitemapsXml}
 
 function generateRssFeed(articles, customTitle, customDescription, feedUrlPath) {
   const siteConfig = getSiteConfig();
-  const baseUrl = siteConfig.url || 'https://questo-blog.netlify.app';
+  const baseUrl = siteConfig.url || 'https://questomag.pages.dev';
   const title = customTitle || `${siteConfig.name} Magazine`;
   const description = customDescription || siteConfig.description;
   const feedUrl = cleanUrl(baseUrl, feedUrlPath || 'feed.xml');
@@ -366,7 +366,7 @@ ${itemsXml}
 
 function generateAtomFeed(articles) {
   const siteConfig = getSiteConfig();
-  const baseUrl = siteConfig.url || 'https://questo-blog.netlify.app';
+  const baseUrl = siteConfig.url || 'https://questomag.pages.dev';
   const feedUrl = cleanUrl(baseUrl, 'atom.xml');
   const homeUrl = cleanUrl(baseUrl, '');
   const updated = new Date().toISOString();
@@ -494,7 +494,7 @@ function run() {
   }
 
   const siteConfig = getSiteConfig();
-  const baseUrl = siteConfig.url || 'https://questo-blog.netlify.app';
+  const baseUrl = siteConfig.url || 'https://questomag.pages.dev';
   const defaultLang = siteConfig.defaultLanguage || 'en';
   const languages = siteConfig.languages;
   const articles = getAllArticles().sort((a, b) => b.date.localeCompare(a.date));

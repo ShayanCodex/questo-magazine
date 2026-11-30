@@ -11,6 +11,7 @@ const TRANS_CACHE: Record<string, Record<string, ArticleData>> = {};
 const CARDS_TRANS_CACHE: Record<string, Record<string, ArticleData>> = {};
 let SLUG_SHARD_MAP_CACHE: Record<string, number> | null = null;
 let AVAILABLE_LANGS_CACHE: Record<string, string[]> | null = null;
+const INFLIGHT_JSON = new Map<string, Promise<unknown>>();
 
 async function getSlugShardMap(): Promise<Record<string, number>> {
   if (!SLUG_SHARD_MAP_CACHE) {
@@ -28,28 +29,42 @@ export async function loadJsonAsset<T>(filename: string): Promise<T> {
     return JSON.parse(raw) as T;
   }
 
-  const res = await fetch(`/data/${filename}.gz`);
-  if (!res.ok) {
-    throw new Error(`Failed to fetch /data/${filename}.gz (${res.status})`);
+  const existing = INFLIGHT_JSON.get(filename);
+  if (existing) {
+    return existing as Promise<T>;
   }
 
-  const contentType = res.headers.get('content-type') || '';
-  if (contentType.includes('text/html')) {
-    throw new Error(`Unexpected HTML response for /data/${filename}.gz`);
-  }
+  const promise = (async () => {
+    const res = await fetch(`/data/${filename}.gz`);
+    if (!res.ok) {
+      throw new Error(`Failed to fetch /data/${filename}.gz (${res.status})`);
+    }
 
-  const bytes = new Uint8Array(await res.arrayBuffer());
-  const isGzip = bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b;
-  if (isGzip && typeof DecompressionStream !== 'undefined') {
-    const decompressed = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-    return (await new Response(decompressed).json()) as T;
-  }
+    const contentType = res.headers.get('content-type') || '';
+    if (contentType.includes('text/html')) {
+      throw new Error(`Unexpected HTML response for /data/${filename}.gz`);
+    }
 
-  const text = new TextDecoder().decode(bytes);
-  if (text.trimStart().startsWith('<')) {
-    throw new Error(`Received HTML instead of JSON for /data/${filename}.gz`);
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    const isGzip = bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b;
+    if (isGzip && typeof DecompressionStream !== 'undefined') {
+      const decompressed = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+      return (await new Response(decompressed).json()) as T;
+    }
+
+    const text = new TextDecoder().decode(bytes);
+    if (text.trimStart().startsWith('<')) {
+      throw new Error(`Received HTML instead of JSON for /data/${filename}.gz`);
+    }
+    return JSON.parse(text) as T;
+  })();
+
+  INFLIGHT_JSON.set(filename, promise);
+  try {
+    return await promise;
+  } finally {
+    INFLIGHT_JSON.delete(filename);
   }
-  return JSON.parse(text) as T;
 }
 
 async function fetchShard(langCode: string, shardIdx: number): Promise<ArticleData[]> {
@@ -227,7 +242,7 @@ export async function loadAllArticles(langCode: string): Promise<ArticleData[]> 
 }
 
 export async function loadAllTags(): Promise<string[]> {
-  const cards = await loadArticleCards(defaultLanguage);
+  const cards = await loadRecentArticleCards(defaultLanguage);
   const tagSet = new Set<string>();
   for (const article of cards) {
     if (Array.isArray(article.tags)) {

@@ -54,7 +54,6 @@
   }
 
   html {
-    scroll-behavior: smooth;
     background-color: var(--bg);
     color: var(--text);
     text-rendering: optimizeLegibility;
@@ -400,4 +399,18 @@ html.dark .awwwards-glow-border:hover {
   .animate-marquee {
     animation: none !important;
   }
+}
+
+@keyframes slider-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.defer-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
 }

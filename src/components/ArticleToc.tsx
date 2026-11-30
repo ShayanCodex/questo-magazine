@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { ListBulletIcon } from '@heroicons/react/24/outline';
 import type { ContentBlock } from '../lib/types';
 import { useLanguage } from '../lib/lang-context';
@@ -18,25 +18,36 @@ export interface ArticleTocProps {
 
 export function ArticleToc({ blocks = [], className }: ArticleTocProps) {
   const [activeId, setActiveId] = useState<string>('');
+  const activeIdRef = useRef<string>('');
   const { t } = useLanguage();
 
   // Extract TOC items from blocks using the exact same slugifyHeading helper as Body.tsx
-  const items: TocItem[] = [];
-  if (Array.isArray(blocks)) {
-    blocks.forEach((block, index) => {
-      if ((block.type === 'h2' || block.type === 'h3') && block.text) {
-        items.push({
-          id: slugifyHeading(block.text, index),
-          text: block.text,
-          level: block.type === 'h2' ? 2 : 3,
-        });
-      }
-    });
-  }
+  const items = useMemo<TocItem[]>(() => {
+    const list: TocItem[] = [];
+    if (Array.isArray(blocks)) {
+      blocks.forEach((block, index) => {
+        if ((block.type === 'h2' || block.type === 'h3') && block.text) {
+          list.push({
+            id: slugifyHeading(block.text, index),
+            text: block.text,
+            level: block.type === 'h2' ? 2 : 3,
+          });
+        }
+      });
+    }
+    return list;
+  }, [blocks]);
 
-  // Track active heading with IntersectionObserver and robust scroll fallback
+  // Track active heading with IntersectionObserver and rAF-throttled scroll fallback
   useEffect(() => {
     if (typeof window === 'undefined' || items.length === 0) return;
+
+    const setActiveIfChanged = (nextId: string) => {
+      if (activeIdRef.current !== nextId) {
+        activeIdRef.current = nextId;
+        setActiveId(nextId);
+      }
+    };
 
     // Clean up any stale hash in the URL on mount so browser reload never forces a jump down
     if (window.location.hash) {
@@ -59,7 +70,7 @@ export function ArticleToc({ blocks = [], className }: ArticleTocProps) {
             return Math.abs(a.boundingClientRect.top - 120) - Math.abs(b.boundingClientRect.top - 120);
           })[0];
           if (best?.target?.id) {
-            setActiveId(best.target.id);
+            setActiveIfChanged(best.target.id);
           }
         }
       },
@@ -71,11 +82,14 @@ export function ArticleToc({ blocks = [], className }: ArticleTocProps) {
 
     headingElements.forEach((el) => observer.observe(el));
 
-    // Fallback scroll listener so scrolling past fast or up resets correctly
-    const handleScroll = () => {
+    // rAF-throttled fallback scroll listener so scrolling past fast or up resets correctly
+    let rafId = 0;
+    let ticking = false;
+    const updateActiveFromScroll = () => {
       const scrollY = window.scrollY;
       if (scrollY < 260) {
-        setActiveId('');
+        setActiveIfChanged('');
+        ticking = false;
         return;
       }
 
@@ -90,16 +104,24 @@ export function ArticleToc({ blocks = [], className }: ArticleTocProps) {
         }
       }
       if (currentId) {
-        setActiveId(currentId);
+        setActiveIfChanged(currentId);
       }
+      ticking = false;
+    };
+
+    const handleScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      rafId = requestAnimationFrame(updateActiveFromScroll);
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
+    updateActiveFromScroll();
 
     return () => {
       observer.disconnect();
       window.removeEventListener('scroll', handleScroll);
+      if (rafId) cancelAnimationFrame(rafId);
     };
   }, [items]);
 

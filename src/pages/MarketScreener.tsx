@@ -154,6 +154,7 @@ export function MarketScreener() {
     if (!isStreaming) return;
 
     const timer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
       const count = Math.floor(Math.random() * 3) + 1;
       const targetIndices: number[] = [];
       for (let i = 0; i < count; i++) {
@@ -272,37 +273,37 @@ export function MarketScreener() {
 
       {/* Header Banner */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-editorial-border pb-6">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 mb-2 min-w-0 flex-nowrap">
             <Link
               to={localePath('/markets')}
-              className="inline-flex items-center gap-1 text-xs font-mono font-semibold uppercase tracking-wider text-editorial-muted hover:text-editorial-text transition-colors"
+              className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-mono font-semibold uppercase tracking-wider text-editorial-muted hover:text-editorial-text transition-colors whitespace-nowrap shrink-0"
             >
-              <ArrowLeftIcon className="w-3.5 h-3.5" />
+              <ArrowLeftIcon className="w-3.5 h-3.5 shrink-0 rtl:rotate-180" />
               <span>Back to Markets Hub</span>
             </Link>
-            <span className="text-editorial-muted">•</span>
-            <span className="text-xs font-mono text-emerald-500 font-bold uppercase flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping inline-block" />
-              <span>Live Streaming Ticks</span>
+            <span className="text-editorial-muted shrink-0">•</span>
+            <span className="text-[11px] sm:text-xs font-mono text-emerald-500 font-bold uppercase inline-flex items-center gap-1.5 min-w-0">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping inline-block shrink-0" />
+              <span className="truncate">Live Streaming Ticks</span>
             </span>
           </div>
 
-          <h1 className="font-display font-bold text-3xl sm:text-4xl lg:text-5xl uppercase tracking-tight text-editorial-text">
+          <h1 className="font-display font-bold text-xl sm:text-4xl lg:text-5xl uppercase tracking-tight text-editorial-text leading-[1.1] truncate">
             Pro Live Market Screener
           </h1>
-          <p className="font-serif text-sm sm:text-base text-editorial-muted mt-1 max-w-3xl">
+          <p className="font-serif text-sm sm:text-base text-editorial-muted mt-2 max-w-3xl line-clamp-2 leading-relaxed">
             Real-time second-by-second quantitative screening across 60+ sovereign benchmarks, commodities, digital assets, and currency pairs.
           </p>
         </div>
 
         {/* Action Controls */}
-        <div className="flex flex-wrap items-center gap-2 self-start lg:self-auto font-mono text-xs">
+        <div className="flex flex-wrap items-center gap-3 sm:gap-3.5 mt-1 self-start lg:self-auto font-mono text-xs">
           {/* Pause / Resume Streaming */}
           <button
             type="button"
             onClick={() => setIsStreaming(!isStreaming)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border font-semibold transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border font-semibold transition-colors cursor-pointer whitespace-nowrap ${
               isStreaming
                 ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20'
                 : 'bg-amber-500/10 border-amber-500/30 text-amber-400 hover:bg-amber-500/20'
@@ -310,12 +311,12 @@ export function MarketScreener() {
           >
             {isStreaming ? (
               <>
-                <PauseIcon className="w-3.5 h-3.5" />
+                <PauseIcon className="w-3.5 h-3.5 shrink-0" />
                 <span>Streaming (1s)</span>
               </>
             ) : (
               <>
-                <PlayIcon className="w-3.5 h-3.5" />
+                <PlayIcon className="w-3.5 h-3.5 shrink-0" />
                 <span>Paused</span>
               </>
             )}
@@ -325,14 +326,14 @@ export function MarketScreener() {
           <button
             type="button"
             onClick={exportCsv}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-editorial-surface border border-editorial-border hover:border-editorial-text text-editorial-text font-semibold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-editorial-surface border border-editorial-border hover:border-editorial-text text-editorial-text font-semibold transition-colors cursor-pointer whitespace-nowrap"
           >
-            <ArrowDownTrayIcon className="w-3.5 h-3.5" />
+            <ArrowDownTrayIcon className="w-3.5 h-3.5 shrink-0" />
             <span>Export CSV</span>
           </button>
 
-          <span className="text-[11px] text-editorial-muted">
-            Tick: <strong className="text-editorial-text">{lastTick}</strong>
+          <span className="text-sm sm:text-base text-editorial-muted tabular-nums whitespace-nowrap">
+            Tick: <strong className="text-editorial-text font-semibold">{lastTick}</strong>
           </span>
         </div>
       </div>
@@ -551,10 +552,10 @@ export function MarketScreener() {
                   </td>
 
                   {/* Detail Link */}
-                  <td className="py-3 px-4 text-end">
+                  <td className="py-3 px-4 text-end whitespace-nowrap">
                     <Link
                       to={localePath(`/markets/${item.id}`)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-editorial-text text-editorial-bg text-xs font-sans font-semibold hover:opacity-90 transition-opacity cursor-pointer"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-editorial-text text-editorial-bg text-xs font-sans font-semibold hover:opacity-90 transition-opacity cursor-pointer whitespace-nowrap shrink-0"
                     >
                       <span>Full Chart</span>
                     </Link>

@@ -77,12 +77,52 @@ export function Article() {
 
   // Sync from loaderData when navigating to a pre-rendered route, or fetch client-side for non-prerendered routes
   useEffect(() => {
+    let active = true;
+
+    const populateRelated = (loaded: ArticleData) => {
+      loadArticleCards(language.code)
+        .then((allArticles) => {
+          if (!active) return;
+          const articleCatId = getArticleCategory(loaded).category.id;
+          const articleTags = new Set(loaded.tags || []);
+          const sortedCandidates = allArticles
+            .filter((a) => a.slug !== loaded.slug && a.image !== loaded.image)
+            .sort((a, b) => {
+              const aSameCat = getArticleCategory(a).category.id === articleCatId ? 1 : 0;
+              const bSameCat = getArticleCategory(b).category.id === articleCatId ? 1 : 0;
+              if (aSameCat !== bSameCat) return bSameCat - aSameCat;
+              const aSharedTags = (a.tags || []).filter((tg) => articleTags.has(tg)).length;
+              const bSharedTags = (b.tags || []).filter((tg) => articleTags.has(tg)).length;
+              if (aSharedTags !== bSharedTags) return bSharedTags - aSharedTags;
+              return new Date(b.date).getTime() - new Date(a.date).getTime();
+            });
+          const seenImages = new Set<string>();
+          if (loaded.image) seenImages.add(loaded.image);
+          const related: ArticleData[] = [];
+          for (const cand of sortedCandidates) {
+            if (related.length >= 9) break;
+            if (cand.image && seenImages.has(cand.image)) continue;
+            if (cand.image) seenImages.add(cand.image);
+            related.push(cand);
+          }
+          setRelatedArticles(related);
+        })
+        .catch(() => {});
+    };
+
     if (loaderData?.article && loaderData.article.slug === slug) {
       setRawArticle(loaderData.article);
-      setRelatedArticles(loaderData.relatedArticles ?? []);
       setAvailableLanguages(loaderData.availableLanguages ?? getAvailableRealLanguages(loaderData.article.slug));
       setIsLoadingArticle(false);
-      return;
+      if (loaderData.relatedArticles && loaderData.relatedArticles.length > 0) {
+        setRelatedArticles(loaderData.relatedArticles);
+      } else {
+        setRelatedArticles([]);
+        populateRelated(loaderData.article);
+      }
+      return () => {
+        active = false;
+      };
     }
     if (!slug) {
       setRawArticle(null);
@@ -90,7 +130,6 @@ export function Article() {
       return;
     }
 
-    let active = true;
     setIsLoadingArticle(true);
     loadArticle(slug, language.code)
       .then((loaded) => {
@@ -103,36 +142,7 @@ export function Article() {
         setRawArticle(loaded);
         setAvailableLanguages(getAvailableRealLanguages(slug));
         setIsLoadingArticle(false);
-
-        // Load related articles non-blockingly so SEO & article body render immediately
-        loadArticleCards(language.code)
-          .then((allArticles) => {
-            if (!active) return;
-            const articleCatId = getArticleCategory(loaded).category.id;
-            const articleTags = new Set(loaded.tags || []);
-            const sortedCandidates = allArticles
-              .filter((a) => a.slug !== slug && a.image !== loaded.image)
-              .sort((a, b) => {
-                const aSameCat = getArticleCategory(a).category.id === articleCatId ? 1 : 0;
-                const bSameCat = getArticleCategory(b).category.id === articleCatId ? 1 : 0;
-                if (aSameCat !== bSameCat) return bSameCat - aSameCat;
-                const aSharedTags = (a.tags || []).filter((tg) => articleTags.has(tg)).length;
-                const bSharedTags = (b.tags || []).filter((tg) => articleTags.has(tg)).length;
-                if (aSharedTags !== bSharedTags) return bSharedTags - aSharedTags;
-                return new Date(b.date).getTime() - new Date(a.date).getTime();
-              });
-            const seenImages = new Set<string>();
-            if (loaded.image) seenImages.add(loaded.image);
-            const related: ArticleData[] = [];
-            for (const cand of sortedCandidates) {
-              if (related.length >= 9) break;
-              if (cand.image && seenImages.has(cand.image)) continue;
-              if (cand.image) seenImages.add(cand.image);
-              related.push(cand);
-            }
-            setRelatedArticles(related);
-          })
-          .catch(() => {});
+        populateRelated(loaded);
       })
       .catch(() => {
         if (active) {
@@ -176,27 +186,31 @@ export function Article() {
 
   const [fontSize, setFontSize] = useState<'sm' | 'base' | 'lg'>('base');
   const [copied, setCopied] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const progressBarRef = useRef<HTMLDivElement>(null);
   const [lightboxImg, setLightboxImg] = useState<{ src: string; alt?: string } | null>(null);
   const [heroLoaded, setHeroLoaded] = useState(false);
 
-  // Track document scroll progress for sticky reading indicator
+  // Track document scroll progress via direct DOM ref (zero React re-renders while scrolling)
   useEffect(() => {
-    let animationFrameId: number;
+    let animationFrameId = 0;
+    let ticking = false;
     const handleScroll = () => {
+      if (ticking) return;
+      ticking = true;
       animationFrameId = requestAnimationFrame(() => {
         const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-        if (totalHeight > 0) {
+        if (totalHeight > 0 && progressBarRef.current) {
           const progress = Math.min(100, Math.max(0, (window.scrollY / totalHeight) * 100));
-          setScrollProgress(progress);
+          progressBarRef.current.style.width = `${progress}%`;
         }
+        ticking = false;
       });
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', handleScroll);
-      cancelAnimationFrame(animationFrameId);
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
     };
   }, []);
 
@@ -261,7 +275,7 @@ export function Article() {
 
   const canonicalPath = article.isFallback ? `/articles/${article.slug}` : pathname;
 
-  const currentUrl = `https://questo-blog.netlify.app${pathname.startsWith('/') ? pathname : `/${pathname}`}`;
+  const currentUrl = `https://questomag.pages.dev${pathname.startsWith('/') ? pathname : `/${pathname}`}`;
   const shareTwitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(article.title)}&url=${encodeURIComponent(currentUrl)}`;
   const shareLinkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(currentUrl)}`;
   const shareWhatsAppUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(`${article.title} - ${currentUrl}`)}`;
@@ -275,13 +289,14 @@ export function Article() {
       {/* Sticky Top Reading Progress Bar */}
       <div className="fixed top-0 start-0 end-0 z-50 h-1 bg-editorial-border/30 pointer-events-none">
         <div
-          className="h-full bg-editorial-text transition-all duration-75"
-          style={{ width: `${scrollProgress}%` }}
+          ref={progressBarRef}
+          className="h-full bg-editorial-text transition-[width] duration-75"
+          style={{ width: '0%' }}
         />
       </div>
 
       {/* Outer Layout: Main Article Column + Desktop Right-Side Sticky Table of Contents */}
-      <div className="relative max-w-7xl w-full mx-auto flex justify-center gap-10 xl:gap-14 items-start min-w-0 overflow-x-hidden">
+      <div className="relative max-w-7xl w-full mx-auto flex justify-center gap-10 xl:gap-14 items-start min-w-0 overflow-x-clip">
         {/* Main Article Reading Column (Matches full Key Takeaways width!) */}
         <article className="w-full max-w-4xl min-w-0 space-y-10 sm:space-y-12">
           <Seo
@@ -735,39 +750,20 @@ export function Article() {
                     {t.relatedMonographs || 'Related Monographs & Essays'}
                   </h3>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <div className="flex sm:hidden items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => scrollRelated('left')}
-                      aria-label="Scroll related articles left"
-                      className="w-8 h-8 rounded-full border border-editorial-border bg-editorial-surface hover:border-editorial-text text-editorial-text flex items-center justify-center transition-colors cursor-pointer"
-                    >
-                      <ChevronLeftIcon className="h-4 w-4 rtl:rotate-180" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => scrollRelated('right')}
-                      aria-label="Scroll related articles right"
-                      className="w-8 h-8 rounded-full border border-editorial-border bg-editorial-surface hover:border-editorial-text text-editorial-text flex items-center justify-center transition-colors cursor-pointer"
-                    >
-                      <ChevronRightIcon className="h-4 w-4 rtl:rotate-180" />
-                    </button>
-                  </div>
-                  <Link
-                    to={localePath('/articles')}
-                    className="text-xs font-sans font-medium uppercase tracking-wider text-editorial-muted hover:text-editorial-text underline flex items-center gap-1 whitespace-nowrap"
-                  >
-                    <span>{t.allArticles || 'All Articles'}</span>
-                    <ArrowRightIcon className="h-3 w-3 rtl:rotate-180" />
-                  </Link>
-                </div>
+                <Link
+                  to={localePath('/articles')}
+                  className="text-xs font-sans font-medium uppercase tracking-wider text-editorial-muted hover:text-editorial-text underline flex items-center gap-1 whitespace-nowrap shrink-0"
+                >
+                  <span>{t.allArticles || 'All Articles'}</span>
+                  <ArrowRightIcon className="h-3 w-3 rtl:rotate-180" />
+                </Link>
               </div>
 
-              <div
-                ref={relatedScrollRef}
-                className="flex sm:grid overflow-x-auto sm:overflow-visible snap-x snap-mandatory no-scrollbar gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3 pb-2 sm:pb-0"
-              >
+              <div className="relative group/rel">
+                <div
+                  ref={relatedScrollRef}
+                  className="relative z-0 flex overflow-x-auto snap-x snap-mandatory no-scrollbar gap-4 sm:gap-5 pb-2 px-1"
+                >
                 {relatedArticles.map((rel) => {
                   const { category: relCat } = getArticleCategory(rel);
                   const relUrl = localePath(`/articles/${rel.slug}`);
@@ -777,7 +773,7 @@ export function Article() {
                   return (
                     <article
                       key={rel.slug}
-                      className="group w-[80vw] max-w-[300px] sm:w-auto sm:max-w-none shrink-0 snap-start rounded-sm border border-editorial-border bg-editorial-surface hover:border-editorial-text transition-all overflow-hidden flex flex-col justify-between shadow-2xs"
+                      className="group w-[80vw] max-w-[300px] sm:w-[290px] md:w-[300px] shrink-0 snap-start rounded-sm border border-editorial-border bg-editorial-surface hover:border-editorial-text transition-all overflow-hidden flex flex-col justify-between shadow-2xs"
                     >
                       <div>
                         {rel.image && (
@@ -828,6 +824,27 @@ export function Article() {
                     </article>
                   );
                 })}
+                </div>
+
+                {/* Left Slide Arrow */}
+                <button
+                  type="button"
+                  onClick={() => scrollRelated('left')}
+                  aria-label="Scroll related articles left"
+                  className="absolute start-2 sm:start-3 top-1/2 -translate-y-1/2 z-40 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-editorial-text text-editorial-inverted border border-editorial-bg/25 shadow-xl flex items-center justify-center transition-all cursor-pointer hover:scale-105 active:scale-95"
+                >
+                  <ChevronLeftIcon className="h-5 w-5 stroke-[2.5] rtl:rotate-180" />
+                </button>
+
+                {/* Right Slide Arrow */}
+                <button
+                  type="button"
+                  onClick={() => scrollRelated('right')}
+                  aria-label="Scroll related articles right"
+                  className="absolute end-2 sm:end-3 top-1/2 -translate-y-1/2 z-40 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-editorial-text text-editorial-inverted border border-editorial-bg/25 shadow-xl flex items-center justify-center transition-all cursor-pointer hover:scale-105 active:scale-95"
+                >
+                  <ChevronRightIcon className="h-5 w-5 stroke-[2.5] rtl:rotate-180" />
+                </button>
               </div>
             </section>
           )}

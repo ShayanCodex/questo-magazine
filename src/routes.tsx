@@ -3,6 +3,7 @@ import type { RouteRecord } from 'vite-react-ssg';
 import { siteConfig } from './lib/site';
 import {
   loadArticleCards,
+  loadRecentArticleCards,
   loadArticle,
   loadAllTags,
   getAvailableRealLanguages,
@@ -75,7 +76,7 @@ function createLanguageSubtree(lang: typeof defaultLangObj): RouteRecord {
         element: <Home />,
         loader: async ({ request }) => {
           const url = new URL(request.url);
-          const cards = await loadArticleCards(lang.code);
+          const cards = await loadRecentArticleCards(lang.code);
           return { articles: cards.slice(0, 48), pathname: url.pathname };
         },
       },
@@ -84,7 +85,7 @@ function createLanguageSubtree(lang: typeof defaultLangObj): RouteRecord {
         element: <Articles />,
         loader: async ({ request }) => {
           const url = new URL(request.url);
-          const articles = await loadArticleCards(lang.code);
+          const articles = await loadRecentArticleCards(lang.code);
           return { articles: articles.slice(0, 60), pathname: url.pathname };
         },
       },
@@ -145,7 +146,7 @@ function createLanguageSubtree(lang: typeof defaultLangObj): RouteRecord {
         element: <Categories />,
         loader: async ({ request }) => {
           const url = new URL(request.url);
-          const articles = await loadArticleCards(lang.code);
+          const articles = await loadRecentArticleCards(lang.code);
           return { articles: articles.slice(0, 60), pathname: url.pathname };
         },
       },

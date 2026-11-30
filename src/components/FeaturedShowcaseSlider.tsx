@@ -56,40 +56,29 @@ export function FeaturedShowcaseSlider({
   // Reset slide index if showcase articles change on client rotation
   useEffect(() => {
     setCurrentIndex(0);
-    setProgress(0);
   }, [showcaseArticles]);
   const totalSlides = showcaseArticles.length;
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const [progress, setProgress] = useState(0);
   const touchStartXRef = useRef<number | null>(null);
 
   const nextSlide = useCallback(() => {
     setCurrentIndex((prev) => (totalSlides > 0 ? (prev + 1) % totalSlides : 0));
-    setProgress(0);
   }, [totalSlides]);
 
   const prevSlide = useCallback(() => {
     setCurrentIndex((prev) => (totalSlides > 0 ? (prev - 1 + totalSlides) % totalSlides : 0));
-    setProgress(0);
   }, [totalSlides]);
 
-  // Smooth progress bar increment & autoplay
+  // Lightweight autoplay timer (0 React re-renders between slide transitions)
   useEffect(() => {
     if (isPaused || totalSlides <= 1) return;
 
-    const intervalStep = 50; // update every 50ms
     const timer = setInterval(() => {
-      setProgress((prev) => {
-        const nextVal = prev + (intervalStep / autoplayIntervalMs) * 100;
-        if (nextVal >= 100) {
-          nextSlide();
-          return 0;
-        }
-        return nextVal;
-      });
-    }, intervalStep);
+      if (typeof document !== 'undefined' && document.hidden) return;
+      nextSlide();
+    }, autoplayIntervalMs);
 
     return () => clearInterval(timer);
   }, [isPaused, totalSlides, autoplayIntervalMs, nextSlide]);
@@ -164,7 +153,7 @@ export function FeaturedShowcaseSlider({
               <LazyImage
                 src={articleImage}
                 alt={articleAlt}
-                priority={idx === 0}
+                priority={idx === currentIndex || idx === (currentIndex + 1) % totalSlides || idx === 0}
                 targetWidth={1080}
                 className={cn(
                   'w-full h-full object-cover object-center transition-transform duration-[8000ms] ease-out',
@@ -260,11 +249,15 @@ export function FeaturedShowcaseSlider({
           </div>
         </div>
 
-        {/* 5. Precision Autoplay Progress Line (Running Along Entire Bottom Border) */}
-        <div className="absolute bottom-0 inset-x-0 h-[2.5px] bg-white/10 z-30 pointer-events-none">
+        {/* 5. Precision Autoplay Progress Line (GPU-Accelerated CSS Animation, 0 React re-renders) */}
+        <div className="absolute bottom-0 inset-x-0 h-[2.5px] bg-white/10 z-30 pointer-events-none overflow-hidden">
           <div
-            className="h-full bg-accent transition-[width] duration-75 ease-linear"
-            style={{ width: `${progress}%` }}
+            key={currentIndex}
+            className="h-full w-full bg-accent origin-left rtl:origin-right animate-[slider-progress_linear_forwards]"
+            style={{
+              animationDuration: `${autoplayIntervalMs}ms`,
+              animationPlayState: isPaused ? 'paused' : 'running',
+            }}
           />
         </div>
       </div>

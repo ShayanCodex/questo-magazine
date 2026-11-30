@@ -24,7 +24,7 @@ export function getCanonicalUrl(pathname: string): string {
   const envUrl = typeof import.meta !== 'undefined' && import.meta.env
     ? (import.meta.env.VITE_SITE_URL || import.meta.env.SITE_URL)
     : '';
-  const baseUrl = (envUrl || siteConfig.url || 'https://questo-blog.netlify.app').replace(/\/+$/, '');
+  const baseUrl = (envUrl || siteConfig.url || 'https://questomag.pages.dev').replace(/\/+$/, '');
   const cleanPath = pathname.replace(/^\/+/, '');
   return cleanPath ? `${baseUrl}/${cleanPath}` : `${baseUrl}/`;
 }
