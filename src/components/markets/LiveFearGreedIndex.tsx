@@ -81,26 +81,26 @@ export function LiveFearGreedIndex() {
   return (
     <div className="rounded-xl border border-editorial-border bg-editorial-surface p-5 sm:p-6 space-y-6 shadow-2xs">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-editorial-border/60 pb-4">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-accent mb-1">
-            <FireIcon className="w-4 h-4" />
-            <span>Market Sentiment &amp; Behavioral Index</span>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-editorial-border/60 pb-4 min-w-0">
+        <div className="min-w-0 flex-1 space-y-1">
+          <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-accent min-w-0">
+            <FireIcon className="w-4 h-4 shrink-0" />
+            <span className="truncate">Market Sentiment &amp; Behavioral Index</span>
           </div>
-          <h2 className="font-display font-bold text-xl sm:text-2xl uppercase tracking-tight text-editorial-text">
+          <h2 className="font-display font-bold text-xl sm:text-2xl uppercase tracking-tight text-editorial-text truncate">
             Global Fear &amp; Greed Radar
           </h2>
-          <p className="font-serif text-xs text-editorial-muted mt-0.5">
+          <p className="font-serif text-xs text-editorial-muted line-clamp-2 leading-relaxed">
             Composite behavioral thermometer derived from 7 multi-market indicators, options flow, and sovereign credit spreads.
           </p>
         </div>
 
         {/* View Switcher */}
-        <div className="flex items-center gap-1 p-1 rounded-full border border-editorial-border bg-editorial-surface-subtle self-start sm:self-auto text-xs">
+        <div className="inline-flex items-center gap-1 p-1 rounded-full border border-editorial-border bg-editorial-surface-subtle self-start sm:self-auto text-xs overflow-x-auto no-scrollbar max-w-full shrink-0">
           <button
             type="button"
             onClick={() => setActiveTab('overview')}
-            className={`px-3 py-1 rounded-full font-medium transition-colors cursor-pointer ${
+            className={`px-3 py-1 rounded-full font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === 'overview'
                 ? 'bg-editorial-text text-editorial-bg font-semibold'
                 : 'text-editorial-muted hover:text-editorial-text'
@@ -111,7 +111,7 @@ export function LiveFearGreedIndex() {
           <button
             type="button"
             onClick={() => setActiveTab('factors')}
-            className={`px-3 py-1 rounded-full font-medium transition-colors cursor-pointer ${
+            className={`px-3 py-1 rounded-full font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === 'factors'
                 ? 'bg-editorial-text text-editorial-bg font-semibold'
                 : 'text-editorial-muted hover:text-editorial-text'
@@ -131,11 +131,11 @@ export function LiveFearGreedIndex() {
             </span>
 
             {/* Giant Score Display */}
-            <div className="relative flex items-center justify-center my-3">
-              <span className={`font-mono font-extrabold text-6xl sm:text-7xl tabular-nums tracking-tight ${status.color}`}>
+            <div className="flex items-baseline justify-center gap-1.5 my-3 whitespace-nowrap">
+              <span className={`font-mono font-extrabold text-5xl sm:text-6xl tabular-nums tracking-tight leading-none ${status.color}`}>
                 {compositeScore}
               </span>
-              <span className="text-xs font-mono text-editorial-muted absolute -bottom-2">
+              <span className="text-sm sm:text-base font-mono text-editorial-muted font-semibold">
                 / 100
               </span>
             </div>
@@ -154,10 +154,10 @@ export function LiveFearGreedIndex() {
                 <div className="h-full bg-emerald-400 w-1/5" title="Greed (55-75)" />
                 <div className="h-full bg-emerald-500 w-1/4" title="Extreme Greed (75-100)" />
               </div>
-              <div className="flex justify-between text-[10px] font-mono text-editorial-muted">
-                <span>0 (Extreme Fear)</span>
-                <span>50 (Neutral)</span>
-                <span>100 (Extreme Greed)</span>
+              <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-editorial-muted whitespace-nowrap">
+                <span className="truncate">0 · Fear</span>
+                <span className="shrink-0">50 · Neutral</span>
+                <span className="truncate">100 · Greed</span>
               </div>
             </div>
           </div>
