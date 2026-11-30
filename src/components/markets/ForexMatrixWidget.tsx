@@ -9,7 +9,6 @@ import {
 } from '../../lib/markets';
 import {
   ArrowPathIcon,
-  BanknotesIcon,
   ArrowsRightLeftIcon,
   CheckBadgeIcon,
 } from '@heroicons/react/24/outline';
@@ -68,16 +67,12 @@ export function ForexMatrixWidget() {
   return (
     <section className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-editorial-border pb-4">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-editorial-muted mb-1">
-            <BanknotesIcon className="h-4 w-4" />
-            <span>Foreign Exchange & Sovereign Rates</span>
-          </div>
-          <h2 className="font-display font-bold text-2xl sm:text-3xl uppercase tracking-tight text-editorial-text">
-            Forex Cross Rates & FX Intelligence
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-editorial-border pb-4 min-w-0">
+        <div className="min-w-0 flex-1 space-y-1">
+          <h2 className="font-display font-bold text-xl sm:text-3xl uppercase tracking-tight text-editorial-text truncate">
+            Forex Cross Rates &amp; FX Intelligence
           </h2>
-          <p className="font-serif text-xs sm:text-sm text-editorial-muted mt-1 max-w-2xl">
+          <p className="font-serif text-xs sm:text-sm text-editorial-muted max-w-2xl line-clamp-2 leading-relaxed">
             Real-time and official daily reference exchange rates powered by the European Central Bank (ECB) and national central banks with multi-currency converter.
           </p>
         </div>
@@ -87,9 +82,9 @@ export function ForexMatrixWidget() {
           type="button"
           onClick={handleRefresh}
           disabled={isLoading}
-          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-editorial-border bg-editorial-surface hover:border-editorial-text text-xs font-sans text-editorial-text transition-all cursor-pointer shadow-2xs self-start md:self-auto disabled:opacity-50"
+          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-editorial-border bg-editorial-surface hover:border-editorial-text text-xs font-sans text-editorial-text transition-all cursor-pointer shadow-2xs self-start md:self-auto whitespace-nowrap shrink-0 disabled:opacity-50"
         >
-          <ArrowPathIcon className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+          <ArrowPathIcon className={`h-3.5 w-3.5 shrink-0 ${isLoading ? 'animate-spin' : ''}`} />
           <span>{isLoading ? 'Updating Feed...' : `Sync ECB Rates (${lastRefreshed})`}</span>
         </button>
       </div>
@@ -97,15 +92,12 @@ export function ForexMatrixWidget() {
       {/* Interactive 2-Column Split: FX Converter + Cross Rates Matrix */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column (5 Cols): Real-Time FX Converter */}
-        <div className="lg:col-span-5 rounded-lg border border-editorial-border bg-editorial-surface p-5 space-y-5">
-          <div className="flex items-center justify-between border-b border-editorial-border/60 pb-3">
-            <h3 className="font-display font-bold text-sm uppercase tracking-wider text-editorial-text flex items-center gap-2">
-              <ArrowsRightLeftIcon className="h-4 w-4 text-editorial-muted" />
-              <span>Multi-Currency Converter</span>
+        <div className="lg:col-span-5 rounded-lg border border-editorial-border bg-editorial-surface p-5 space-y-5 min-w-0">
+          <div className="flex items-center justify-between gap-2 border-b border-editorial-border/60 pb-3 min-w-0">
+            <h3 className="font-display font-bold text-sm uppercase tracking-wider text-editorial-text flex items-center gap-2 min-w-0">
+              <ArrowsRightLeftIcon className="h-4 w-4 text-editorial-muted shrink-0" />
+              <span className="truncate">Multi-Currency Converter</span>
             </h3>
-            <span className="text-[10px] font-mono text-editorial-muted uppercase">
-              Zero-Spread Benchmark
-            </span>
           </div>
 
           <div className="space-y-4">

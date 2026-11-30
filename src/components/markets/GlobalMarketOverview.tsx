@@ -6,7 +6,6 @@ import {
   type MarketIndex,
 } from '../../lib/markets';
 import {
-  GlobeAmericasIcon,
   ClockIcon,
   ArrowTrendingUpIcon,
   ArrowTrendingDownIcon,
@@ -107,10 +106,6 @@ export function GlobalMarketOverview({ colorTheme = 'dark' }: GlobalMarketOvervi
       {/* Section Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-editorial-border pb-4 min-w-0">
         <div className="min-w-0 flex-1 space-y-1">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-editorial-muted min-w-0">
-            <GlobeAmericasIcon className="h-4 w-4 shrink-0" />
-            <span className="truncate">Worldwide Market Intelligence • Stage 1</span>
-          </div>
           <h2 className="font-display font-bold text-xl sm:text-3xl uppercase tracking-tight text-editorial-text truncate">
             Global Equity Indices
           </h2>
