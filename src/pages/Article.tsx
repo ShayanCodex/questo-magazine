@@ -1,9 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useLoaderData, useParams, useLocation, Link } from 'react-router-dom';
 import { Head } from 'vite-react-ssg';
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
   PencilSquareIcon,
   ShareIcon,
   CheckIcon,
@@ -54,6 +56,16 @@ export function Article() {
 
   const [rawArticle, setRawArticle] = useState<ArticleData | null>(loaderData?.article ?? null);
   const [relatedArticles, setRelatedArticles] = useState<ArticleData[]>(loaderData?.relatedArticles ?? []);
+  const relatedScrollRef = useRef<HTMLDivElement>(null);
+
+  const scrollRelated = (direction: 'left' | 'right') => {
+    const el = relatedScrollRef.current;
+    if (!el) return;
+    el.scrollBy({
+      left: direction === 'left' ? -300 : 300,
+      behavior: 'smooth',
+    });
+  };
   const [availableLanguages, setAvailableLanguages] = useState<string[]>(
     loaderData?.availableLanguages ?? (slug ? getAvailableRealLanguages(slug) : ['en']),
   );
@@ -97,20 +109,23 @@ export function Article() {
           .then((allArticles) => {
             if (!active) return;
             const articleCatId = getArticleCategory(loaded).category.id;
+            const articleTags = new Set(loaded.tags || []);
             const sortedCandidates = allArticles
               .filter((a) => a.slug !== slug && a.image !== loaded.image)
               .sort((a, b) => {
-                const aSameCat = getArticleCategory(a).category.id === articleCatId;
-                const bSameCat = getArticleCategory(b).category.id === articleCatId;
-                if (aSameCat && !bSameCat) return -1;
-                if (!aSameCat && bSameCat) return 1;
+                const aSameCat = getArticleCategory(a).category.id === articleCatId ? 1 : 0;
+                const bSameCat = getArticleCategory(b).category.id === articleCatId ? 1 : 0;
+                if (aSameCat !== bSameCat) return bSameCat - aSameCat;
+                const aSharedTags = (a.tags || []).filter((tg) => articleTags.has(tg)).length;
+                const bSharedTags = (b.tags || []).filter((tg) => articleTags.has(tg)).length;
+                if (aSharedTags !== bSharedTags) return bSharedTags - aSharedTags;
                 return new Date(b.date).getTime() - new Date(a.date).getTime();
               });
             const seenImages = new Set<string>();
             if (loaded.image) seenImages.add(loaded.image);
             const related: ArticleData[] = [];
             for (const cand of sortedCandidates) {
-              if (related.length >= 3) break;
+              if (related.length >= 9) break;
               if (cand.image && seenImages.has(cand.image)) continue;
               if (cand.image) seenImages.add(cand.image);
               related.push(cand);
@@ -720,16 +735,39 @@ export function Article() {
                     {t.relatedMonographs || 'Related Monographs & Essays'}
                   </h3>
                 </div>
-                <Link
-                  to={localePath('/articles')}
-                  className="text-xs font-sans font-medium uppercase tracking-wider text-editorial-muted hover:text-editorial-text underline flex items-center gap-1"
-                >
-                  <span>{t.allArticles || 'All Articles'}</span>
-                  <ArrowRightIcon className="h-3 w-3 rtl:rotate-180" />
-                </Link>
+                <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex sm:hidden items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => scrollRelated('left')}
+                      aria-label="Scroll related articles left"
+                      className="w-8 h-8 rounded-full border border-editorial-border bg-editorial-surface hover:border-editorial-text text-editorial-text flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <ChevronLeftIcon className="h-4 w-4 rtl:rotate-180" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => scrollRelated('right')}
+                      aria-label="Scroll related articles right"
+                      className="w-8 h-8 rounded-full border border-editorial-border bg-editorial-surface hover:border-editorial-text text-editorial-text flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <ChevronRightIcon className="h-4 w-4 rtl:rotate-180" />
+                    </button>
+                  </div>
+                  <Link
+                    to={localePath('/articles')}
+                    className="text-xs font-sans font-medium uppercase tracking-wider text-editorial-muted hover:text-editorial-text underline flex items-center gap-1 whitespace-nowrap"
+                  >
+                    <span>{t.allArticles || 'All Articles'}</span>
+                    <ArrowRightIcon className="h-3 w-3 rtl:rotate-180" />
+                  </Link>
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div
+                ref={relatedScrollRef}
+                className="flex sm:grid overflow-x-auto sm:overflow-visible snap-x snap-mandatory no-scrollbar gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3 pb-2 sm:pb-0"
+              >
                 {relatedArticles.map((rel) => {
                   const { category: relCat } = getArticleCategory(rel);
                   const relUrl = localePath(`/articles/${rel.slug}`);
@@ -739,7 +777,7 @@ export function Article() {
                   return (
                     <article
                       key={rel.slug}
-                      className="group rounded-sm border border-editorial-border bg-editorial-surface hover:border-editorial-text transition-all overflow-hidden flex flex-col justify-between shadow-2xs"
+                      className="group w-[80vw] max-w-[300px] sm:w-auto sm:max-w-none shrink-0 snap-start rounded-sm border border-editorial-border bg-editorial-surface hover:border-editorial-text transition-all overflow-hidden flex flex-col justify-between shadow-2xs"
                     >
                       <div>
                         {rel.image && (

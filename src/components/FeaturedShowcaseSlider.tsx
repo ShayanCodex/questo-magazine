@@ -222,21 +222,21 @@ export function FeaturedShowcaseSlider({
               to={articleUrl}
               className="inline-flex items-center gap-2 px-4 sm:px-5 py-1.5 sm:py-2 rounded-full bg-white text-neutral-950 font-sans text-xs font-semibold hover:bg-neutral-100 transition-all shadow-md group/btn w-fit"
             >
-              <span>{t.readMore || 'Read Story'}</span>
-              <ArrowRightIcon className="h-3 w-3 rtl:rotate-180 transition-transform group-hover/btn:translate-x-1" />
+              <span className="whitespace-nowrap truncate">{t.readMore || 'Read Story'}</span>
+              <ArrowRightIcon className="h-3 w-3 shrink-0 rtl:rotate-180 transition-transform group-hover/btn:translate-x-1" />
             </Link>
           </div>
         </div>
 
         {/* 4. Integrated Editorial Carousel Controls (Bottom Right) */}
         <div className="absolute bottom-8 sm:bottom-12 end-4 sm:end-10 z-20 flex flex-col items-end gap-2.5 sm:gap-3 pointer-events-auto">
-          {/* Numbered Pagination (e.g. 01 / 04) */}
-          <div className="flex items-baseline gap-1 text-white font-mono select-none drop-shadow-md">
+          {/* Numbered Pagination (e.g. 01 / 10) */}
+          <div className="flex items-baseline gap-1 text-white font-mono select-none drop-shadow-md tabular-nums">
             <span className="font-display font-light text-2xl sm:text-3xl tracking-tight text-white">
-              0{currentIndex + 1}
+              {String(currentIndex + 1).padStart(2, '0')}
             </span>
             <span className="text-xs text-white/40">/</span>
-            <span className="text-xs text-white/50">0{totalSlides}</span>
+            <span className="text-xs text-white/50">{String(totalSlides).padStart(2, '0')}</span>
           </div>
 
           {/* Circular Hairline Arrow Buttons */}

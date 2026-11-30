@@ -16,6 +16,7 @@ import type { ArticleData, BreadcrumbItem } from '../lib/types';
 import { useLanguage } from '../lib/lang-context';
 import { createBreadcrumbJsonLd } from '../lib/breadcrumbs';
 import { loadArticleCards, loadRecentArticleCards } from '../lib/content';
+import { getSynchronousViewCount } from '../lib/goatcounter';
 import { Seo } from '../components/Seo';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { ArticleList } from '../components/ArticleList';
@@ -59,7 +60,7 @@ export function Articles() {
   const [selectedTag, setSelectedTag] = useState<string | null>(initialTag);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(initialCategory);
   const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(initialSubcategory);
-  const [sortBy, setSortBy] = useState<'newest' | 'oldest'>('newest');
+  const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'most-viewed' | 'least-viewed'>('newest');
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [currentPage, setCurrentPage] = useState(
     isNaN(initialPage) || initialPage < 1 ? 1 : initialPage
@@ -70,7 +71,7 @@ export function Articles() {
     selectedTag ||
     selectedCategory ||
     selectedSubcategory ||
-    sortBy === 'oldest' ||
+    sortBy !== 'newest' ||
     currentPage > 5
   );
 
@@ -189,6 +190,11 @@ export function Articles() {
     });
 
     const sorted = filtered.sort((a, b) => {
+      if (sortBy === 'most-viewed' || sortBy === 'least-viewed') {
+        const viewsA = getSynchronousViewCount(a.slug);
+        const viewsB = getSynchronousViewCount(b.slug);
+        return sortBy === 'most-viewed' ? viewsB - viewsA : viewsA - viewsB;
+      }
       const dateA = new Date(a.date).getTime();
       const dateB = new Date(b.date).getTime();
       return sortBy === 'newest' ? dateB - dateA : dateA - dateB;
@@ -196,7 +202,7 @@ export function Articles() {
 
     // When browsing All Categories without active filters, interleave categories round-robin
     // so every single page of 10 cards shows diverse categories and topics
-    if (!selectedCategory && !selectedSubcategory && !selectedTag && !cleanQuery) {
+    if (!selectedCategory && !selectedSubcategory && !selectedTag && !cleanQuery && (sortBy === 'newest' || sortBy === 'oldest')) {
       const buckets = new Map<string, ArticleData[]>();
       for (const art of sorted) {
         const catId = getArticleCategory(art).category.id;
@@ -534,43 +540,38 @@ export function Articles() {
             )}
           </div>
 
-          {/* Sort Selector: Newest | Oldest */}
-          <div className="flex items-center gap-2 text-xs shrink-0 self-end sm:self-center font-sans">
+          {/* Sort Selector: Newest | Oldest | Most Viewed | Least Viewed */}
+          <div className="flex flex-wrap items-center gap-2 text-xs shrink-0 self-end sm:self-center font-sans">
             <span className="text-editorial-muted flex items-center gap-1.5 font-medium">
               <AdjustmentsHorizontalIcon className="h-4 w-4 text-editorial-text" />
               <span>{t.sortBy}:</span>
             </span>
-            <div className="inline-flex rounded-full border border-editorial-border bg-editorial-surface-subtle overflow-hidden p-0.5 shadow-2xs">
-              <button
-                type="button"
-                onClick={() => {
-                  setSortBy('newest');
-                  setCurrentPage(1);
-                }}
-                className={cn(
-                  'px-3 py-1 text-xs rounded-full cursor-pointer transition-all font-medium',
-                  sortBy === 'newest'
-                    ? 'bg-editorial-text text-editorial-bg font-semibold shadow-xs'
-                    : 'text-editorial-muted hover:text-editorial-text'
-                )}
-              >
-                {t.newest}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setSortBy('oldest');
-                  setCurrentPage(1);
-                }}
-                className={cn(
-                  'px-3 py-1 text-xs rounded-full cursor-pointer transition-all font-medium',
-                  sortBy === 'oldest'
-                    ? 'bg-editorial-text text-editorial-bg font-semibold shadow-xs'
-                    : 'text-editorial-muted hover:text-editorial-text'
-                )}
-              >
-                {t.oldest}
-              </button>
+            <div className="inline-flex flex-wrap items-center gap-0.5 rounded-2xl sm:rounded-full border border-editorial-border bg-editorial-surface-subtle overflow-hidden p-0.5 shadow-2xs">
+              {(
+                [
+                  { id: 'newest', label: t.newest || 'Newest' },
+                  { id: 'oldest', label: t.oldest || 'Oldest' },
+                  { id: 'most-viewed', label: 'Most Viewed' },
+                  { id: 'least-viewed', label: 'Least Viewed' },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => {
+                    setSortBy(opt.id);
+                    setCurrentPage(1);
+                  }}
+                  className={cn(
+                    'px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs rounded-full cursor-pointer transition-all font-medium whitespace-nowrap',
+                    sortBy === opt.id
+                      ? 'bg-editorial-text text-editorial-bg font-semibold shadow-xs'
+                      : 'text-editorial-muted hover:text-editorial-text'
+                  )}
+                >
+                  {opt.label}
+                </button>
+              ))}
             </div>
           </div>
         </div>

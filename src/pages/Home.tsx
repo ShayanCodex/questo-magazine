@@ -244,8 +244,6 @@ export function Home() {
 
           <div className="text-end flex items-center gap-2 text-xs sm:text-sm font-sans text-editorial-muted font-medium">
             <span className="font-bold text-editorial-text">Art &amp; Life</span>
-            <span>•</span>
-            <span>Vol. 03</span>
           </div>
         </div>
 

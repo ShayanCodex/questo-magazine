@@ -238,11 +238,11 @@ function createLanguageSubtree(lang: typeof defaultLangObj): RouteRecord {
                 return new Date(b.date).getTime() - new Date(a.date).getTime();
               });
 
-            // Defensively ensure 100% unique images across all related article cards
+            // Defensively ensure 100% unique images across up to 9 related article cards
             const seenImages = new Set<string>();
             if (article.image) seenImages.add(article.image);
             for (const cand of sortedCandidates) {
-              if (relatedArticles.length >= 3) break;
+              if (relatedArticles.length >= 9) break;
               if (cand.image && seenImages.has(cand.image)) continue;
               if (cand.image) seenImages.add(cand.image);
               relatedArticles.push(cand);

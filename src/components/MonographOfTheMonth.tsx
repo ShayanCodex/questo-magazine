@@ -36,8 +36,6 @@ export function MonographOfTheMonth({ article }: MonographOfTheMonthProps) {
           <div className="flex items-center gap-2 text-xs font-mono font-medium uppercase tracking-[0.25em] text-accent">
             <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
             <span>{t.monographOfTheMonth || 'Monograph of the Month'}</span>
-            <span className="opacity-40">•</span>
-            <span className="text-editorial-muted">Vol. 03</span>
           </div>
 
           {/* Headline: Confident Editorial Bold */}
