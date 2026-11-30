@@ -138,14 +138,14 @@ export function EditorialMarquee({ articles, className }: EditorialMarqueeProps)
           <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
         </span>
         <span className="font-sans font-bold text-[11px] uppercase tracking-wider text-editorial-text whitespace-nowrap">
-          {t.newsTicker || 'Live Desk'}
+          News
         </span>
       </Link>
 
       {/* Edge Gradient Masks */}
       <div
         className={cn(
-          'pointer-events-none absolute inset-y-0 start-[100px] w-8 z-10',
+          'pointer-events-none absolute inset-y-0 start-[78px] w-8 z-10',
           isRtl
             ? 'bg-gradient-to-l from-editorial-surface to-transparent'
             : 'bg-gradient-to-r from-editorial-surface to-transparent'
