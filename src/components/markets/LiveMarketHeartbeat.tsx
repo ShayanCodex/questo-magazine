@@ -52,7 +52,7 @@ export function LiveMarketHeartbeat() {
   return (
     <div className="rounded-xl border border-editorial-border bg-editorial-surface p-4 sm:p-5 space-y-4 shadow-2xs">
       {/* Top Row: Live Heartbeat status and UTC / Local times */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-editorial-border/60 pb-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 border-b border-editorial-border/60 pb-4">
         <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
           <div className="relative flex items-center justify-center w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 shrink-0">
             <BoltIcon className="w-5 h-5 animate-pulse" />
@@ -82,22 +82,22 @@ export function LiveMarketHeartbeat() {
         </div>
 
         {/* Live Second Clock & Velocity */}
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3 font-mono text-xs">
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-editorial-surface-subtle border border-editorial-border text-editorial-text">
-            <ClockIcon className="w-3.5 h-3.5 text-editorial-muted" />
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 font-mono text-xs shrink-0">
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-editorial-surface-subtle border border-editorial-border text-editorial-text whitespace-nowrap shrink-0">
+            <ClockIcon className="w-3.5 h-3.5 text-editorial-muted shrink-0" />
             <span className="text-editorial-muted">UTC:</span>
             <span className="font-bold tabular-nums text-emerald-400">
               {now.toISOString().substring(11, 19)}
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-editorial-surface-subtle border border-editorial-border text-editorial-text">
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-editorial-surface-subtle border border-editorial-border text-editorial-text whitespace-nowrap shrink-0">
             <span className="text-editorial-muted">Speed:</span>
             <span className="font-bold tabular-nums text-accent">
               {tickCount.toLocaleString()} <span className="text-[10px] text-editorial-muted font-normal">ticks/min</span>
             </span>
             <span
-              className={`w-1.5 h-1.5 rounded-full transition-colors duration-300 ${
+              className={`w-1.5 h-1.5 rounded-full shrink-0 transition-colors duration-300 ${
                 pulse ? 'bg-emerald-400' : 'bg-editorial-border'
               }`}
             />

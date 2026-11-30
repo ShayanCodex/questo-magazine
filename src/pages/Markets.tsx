@@ -132,26 +132,26 @@ export function Markets() {
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 font-sans text-xs">
+          <div className="flex items-center gap-2 font-sans text-xs shrink-0 overflow-x-auto no-scrollbar max-w-full py-0.5">
             <Link
               to={localePath('/markets/terminal')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-editorial-text text-editorial-bg font-semibold hover:opacity-90 shadow-2xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-editorial-text text-editorial-bg font-semibold hover:opacity-90 shadow-2xs whitespace-nowrap shrink-0"
             >
-              <ViewColumnsIcon className="w-3.5 h-3.5" />
+              <ViewColumnsIcon className="w-3.5 h-3.5 shrink-0" />
               <span>Questo Terminal</span>
             </Link>
             <Link
               to={localePath('/markets/screener')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-editorial-surface border border-editorial-border hover:border-editorial-text text-editorial-text font-medium"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-editorial-surface border border-editorial-border hover:border-editorial-text text-editorial-text font-medium whitespace-nowrap shrink-0"
             >
-              <ChartBarIcon className="w-3.5 h-3.5" />
+              <ChartBarIcon className="w-3.5 h-3.5 shrink-0" />
               <span>Full Screener</span>
             </Link>
             <Link
               to={localePath('/markets/heatmap')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-editorial-surface border border-editorial-border hover:border-editorial-text text-editorial-text font-medium"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-editorial-surface border border-editorial-border hover:border-editorial-text text-editorial-text font-medium whitespace-nowrap shrink-0"
             >
-              <Squares2X2Icon className="w-3.5 h-3.5" />
+              <Squares2X2Icon className="w-3.5 h-3.5 shrink-0" />
               <span>Global Heatmap</span>
             </Link>
           </div>
