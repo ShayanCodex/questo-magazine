@@ -9,7 +9,6 @@ import {
 import { AssetIcon } from './AssetIcon';
 import {
   ArrowPathIcon,
-  CircleStackIcon,
   ArrowTrendingUpIcon,
   ArrowTrendingDownIcon,
   SparklesIcon,
@@ -55,23 +54,19 @@ export function CryptoMarketWidget() {
   return (
     <section className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-editorial-border pb-4">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-editorial-muted mb-1">
-            <CircleStackIcon className="h-4 w-4" />
-            <span>Decentralized Capital & Digital Assets</span>
-          </div>
-          <h2 className="font-display font-bold text-2xl sm:text-3xl uppercase tracking-tight text-editorial-text">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-editorial-border pb-4 min-w-0">
+        <div className="min-w-0 flex-1 space-y-1">
+          <h2 className="font-display font-bold text-xl sm:text-3xl uppercase tracking-tight text-editorial-text truncate">
             Cryptocurrency Market Intelligence
           </h2>
-          <p className="font-serif text-xs sm:text-sm text-editorial-muted mt-1 max-w-2xl">
+          <p className="font-serif text-xs sm:text-sm text-editorial-muted max-w-2xl line-clamp-2 leading-relaxed">
             Live prices, 24-hour liquidity volume, and global market capitalization for primary digital assets powered by open public feeds.
           </p>
         </div>
 
         {/* Global Summary & Live Sync */}
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="px-3 py-1.5 rounded-full border border-editorial-border bg-editorial-surface text-xs font-mono">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar max-w-full shrink-0 py-0.5">
+          <div className="px-3 py-1.5 rounded-full border border-editorial-border bg-editorial-surface text-xs font-mono whitespace-nowrap shrink-0">
             <span className="text-editorial-muted">Tracked Cap: </span>
             <span className="font-bold text-editorial-text">{formatLargeNumber(totalMarketCap)}</span>
           </div>
@@ -80,22 +75,22 @@ export function CryptoMarketWidget() {
             type="button"
             onClick={refreshCrypto}
             disabled={isLoading}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-editorial-border bg-editorial-surface hover:border-editorial-text text-xs font-sans text-editorial-text transition-all cursor-pointer shadow-2xs disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-editorial-border bg-editorial-surface hover:border-editorial-text text-xs font-sans text-editorial-text transition-all cursor-pointer shadow-2xs whitespace-nowrap shrink-0 disabled:opacity-50"
           >
-            <ArrowPathIcon className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+            <ArrowPathIcon className={`h-3.5 w-3.5 shrink-0 ${isLoading ? 'animate-spin' : ''}`} />
             <span>{isLoading ? 'Updating...' : `Sync Feed (${lastUpdated})`}</span>
           </button>
         </div>
       </div>
 
       {/* Sorting Pills */}
-      <div className="flex items-center justify-between gap-3 text-xs font-sans">
-        <div className="flex items-center gap-2">
-          <span className="text-editorial-muted font-medium">Sort by:</span>
+      <div className="flex items-center justify-between gap-3 text-xs font-sans min-w-0">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full py-0.5">
+          <span className="text-editorial-muted font-medium whitespace-nowrap shrink-0">Sort by:</span>
           <button
             type="button"
             onClick={() => setSortBy('rank')}
-            className={`px-2.5 py-1 rounded-full cursor-pointer transition-colors ${
+            className={`px-2.5 py-1 rounded-full cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
               sortBy === 'rank'
                 ? 'bg-editorial-text text-editorial-bg font-semibold'
                 : 'bg-editorial-surface border border-editorial-border text-editorial-muted hover:text-editorial-text'
@@ -106,7 +101,7 @@ export function CryptoMarketWidget() {
           <button
             type="button"
             onClick={() => setSortBy('change')}
-            className={`px-2.5 py-1 rounded-full cursor-pointer transition-colors ${
+            className={`px-2.5 py-1 rounded-full cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
               sortBy === 'change'
                 ? 'bg-editorial-text text-editorial-bg font-semibold'
                 : 'bg-editorial-surface border border-editorial-border text-editorial-muted hover:text-editorial-text'
@@ -117,7 +112,7 @@ export function CryptoMarketWidget() {
           <button
             type="button"
             onClick={() => setSortBy('volume')}
-            className={`px-2.5 py-1 rounded-full cursor-pointer transition-colors ${
+            className={`px-2.5 py-1 rounded-full cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
               sortBy === 'volume'
                 ? 'bg-editorial-text text-editorial-bg font-semibold'
                 : 'bg-editorial-surface border border-editorial-border text-editorial-muted hover:text-editorial-text'
