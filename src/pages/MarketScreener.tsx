@@ -274,7 +274,7 @@ export function MarketScreener() {
       {/* Header Banner */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-editorial-border pb-6">
         <div className="min-w-0">
-          <div className="flex items-center gap-2 mb-2 min-w-0 flex-nowrap">
+          <div className="flex items-center gap-2 mb-2 min-w-0">
             <Link
               to={localePath('/markets')}
               className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-mono font-semibold uppercase tracking-wider text-editorial-muted hover:text-editorial-text transition-colors whitespace-nowrap shrink-0"
@@ -282,11 +282,6 @@ export function MarketScreener() {
               <ArrowLeftIcon className="w-3.5 h-3.5 shrink-0 rtl:rotate-180" />
               <span>Back to Markets Hub</span>
             </Link>
-            <span className="text-editorial-muted shrink-0">•</span>
-            <span className="text-[11px] sm:text-xs font-mono text-emerald-500 font-bold uppercase inline-flex items-center gap-1.5 min-w-0">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping inline-block shrink-0" />
-              <span className="truncate">Live Streaming Ticks</span>
-            </span>
           </div>
 
           <h1 className="font-display font-bold text-xl sm:text-4xl lg:text-5xl uppercase tracking-tight text-editorial-text leading-[1.1] truncate">
