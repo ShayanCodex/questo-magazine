@@ -209,9 +209,9 @@ export function LiveMarketScreenerWidget() {
       </div>
 
       {/* Control Filters Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 min-w-0">
         {/* Asset Class Pills */}
-        <div className="flex flex-wrap items-center gap-1.5 text-xs">
+        <div className="flex items-center gap-1.5 text-xs overflow-x-auto no-scrollbar max-w-full py-0.5">
           {[
             { id: 'all', label: 'All Assets' },
             { id: 'index', label: 'Equities / Indices' },
@@ -223,7 +223,7 @@ export function LiveMarketScreenerWidget() {
               key={tab.id}
               type="button"
               onClick={() => setSelectedClass(tab.id as 'all' | 'index' | 'crypto' | 'commodity' | 'forex')}
-              className={`px-3 py-1 rounded-full font-medium transition-colors cursor-pointer ${
+              className={`px-3 py-1 rounded-full font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 selectedClass === tab.id
                   ? 'bg-editorial-text text-editorial-bg font-semibold'
                   : 'bg-editorial-surface-subtle border border-editorial-border text-editorial-muted hover:text-editorial-text'
@@ -235,7 +235,7 @@ export function LiveMarketScreenerWidget() {
         </div>
 
         {/* Mover Mode */}
-        <div className="flex items-center gap-1 text-xs">
+        <div className="flex items-center gap-1.5 text-xs overflow-x-auto no-scrollbar max-w-full py-0.5 shrink-0">
           {[
             { id: 'all', label: 'All' },
             { id: 'gainers', label: 'Top Gainers' },
@@ -246,7 +246,7 @@ export function LiveMarketScreenerWidget() {
               key={mode.id}
               type="button"
               onClick={() => setFilterMode(mode.id as 'all' | 'gainers' | 'losers' | 'volatile')}
-              className={`px-2.5 py-1 rounded-md text-[11px] font-mono transition-colors cursor-pointer ${
+              className={`px-2.5 py-1 rounded-md text-[11px] font-mono transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 filterMode === mode.id
                   ? 'bg-editorial-surface-subtle border border-editorial-text text-editorial-text font-bold'
                   : 'text-editorial-muted hover:text-editorial-text'

@@ -340,9 +340,9 @@ export function MarketScreener() {
 
       {/* Control Filter Toolbar */}
       <div className="rounded-xl border border-editorial-border bg-editorial-surface p-4 space-y-3">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 min-w-0">
           {/* Asset Class Filter */}
-          <div className="flex flex-wrap items-center gap-1.5 text-xs">
+          <div className="flex items-center gap-1.5 text-xs overflow-x-auto no-scrollbar max-w-full py-0.5">
             {[
               { id: 'all', label: 'All Instruments' },
               { id: 'index', label: 'Equities & Indices' },
@@ -354,7 +354,7 @@ export function MarketScreener() {
                 key={tab.id}
                 type="button"
                 onClick={() => setSelectedClass(tab.id as 'all' | 'index' | 'crypto' | 'commodity' | 'forex')}
-                className={`px-3 py-1.5 rounded-full font-medium transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 rounded-full font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   selectedClass === tab.id
                     ? 'bg-editorial-text text-editorial-bg font-semibold'
                     : 'bg-editorial-surface-subtle border border-editorial-border text-editorial-muted hover:text-editorial-text'
@@ -366,12 +366,12 @@ export function MarketScreener() {
           </div>
 
           {/* Sort Pills */}
-          <div className="flex items-center gap-2 text-xs font-mono">
-            <span className="text-editorial-muted">Sort:</span>
+          <div className="flex items-center gap-2 text-xs font-mono overflow-x-auto no-scrollbar max-w-full py-0.5 shrink-0">
+            <span className="text-editorial-muted whitespace-nowrap shrink-0">Sort:</span>
             <button
               type="button"
               onClick={() => toggleSort('changePercent')}
-              className={`px-2.5 py-1 rounded border transition-colors cursor-pointer ${
+              className={`px-2.5 py-1 rounded border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 sortField === 'changePercent'
                   ? 'border-editorial-text text-editorial-text font-bold bg-editorial-surface-subtle'
                   : 'border-editorial-border text-editorial-muted hover:text-editorial-text'
@@ -382,7 +382,7 @@ export function MarketScreener() {
             <button
               type="button"
               onClick={() => toggleSort('price')}
-              className={`px-2.5 py-1 rounded border transition-colors cursor-pointer ${
+              className={`px-2.5 py-1 rounded border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 sortField === 'price'
                   ? 'border-editorial-text text-editorial-text font-bold bg-editorial-surface-subtle'
                   : 'border-editorial-border text-editorial-muted hover:text-editorial-text'
@@ -393,7 +393,7 @@ export function MarketScreener() {
             <button
               type="button"
               onClick={() => toggleSort('rsi')}
-              className={`px-2.5 py-1 rounded border transition-colors cursor-pointer ${
+              className={`px-2.5 py-1 rounded border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 sortField === 'rsi'
                   ? 'border-editorial-text text-editorial-text font-bold bg-editorial-surface-subtle'
                   : 'border-editorial-border text-editorial-muted hover:text-editorial-text'
