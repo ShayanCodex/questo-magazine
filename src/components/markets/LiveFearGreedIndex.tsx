@@ -132,7 +132,7 @@ export function LiveFearGreedIndex() {
 
             {/* Giant Score Display */}
             <div className="flex items-baseline justify-center gap-1.5 my-3 whitespace-nowrap">
-              <span className={`font-mono font-extrabold text-5xl sm:text-6xl tabular-nums tracking-tight leading-none ${status.color}`}>
+              <span className={`font-mono font-extrabold text-4xl sm:text-6xl tabular-nums tracking-tight leading-none ${status.color}`}>
                 {compositeScore}
               </span>
               <span className="text-sm sm:text-base font-mono text-editorial-muted font-semibold">
@@ -220,7 +220,7 @@ export function LiveFearGreedIndex() {
                     <span className="font-display font-bold text-xs text-editorial-text truncate">
                       {f.name}
                     </span>
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase ${fStatus.bg} ${fStatus.color}`}>
+                    <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase whitespace-nowrap shrink-0 ${fStatus.bg} ${fStatus.color}`}>
                       {f.score} • {f.status}
                     </span>
                   </div>
