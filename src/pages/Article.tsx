@@ -281,7 +281,7 @@ export function Article() {
       </div>
 
       {/* Outer Layout: Main Article Column + Desktop Right-Side Sticky Table of Contents */}
-      <div className="relative max-w-7xl mx-auto flex justify-center gap-10 xl:gap-14 items-start">
+      <div className="relative max-w-7xl w-full mx-auto flex justify-center gap-10 xl:gap-14 items-start min-w-0 overflow-x-hidden">
         {/* Main Article Reading Column (Matches full Key Takeaways width!) */}
         <article className="w-full max-w-4xl min-w-0 space-y-10 sm:space-y-12">
           <Seo
