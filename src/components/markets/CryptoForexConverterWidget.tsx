@@ -45,15 +45,15 @@ export function CryptoForexConverterWidget() {
   return (
     <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
       {/* Instant Crypto & Fiat Converter Widget */}
-      <div className="lg:col-span-6 rounded-xl border border-editorial-border bg-editorial-surface p-5 sm:p-6 space-y-4 shadow-2xs">
-        <div className="flex items-center justify-between gap-2 border-b border-editorial-border pb-3">
-          <div className="flex items-center gap-2">
-            <ArrowsRightLeftIcon className="h-4 w-4 text-accent" />
-            <h3 className="font-display font-bold text-base uppercase tracking-tight text-editorial-text">
+      <div className="lg:col-span-6 rounded-xl border border-editorial-border bg-editorial-surface p-5 sm:p-6 space-y-4 shadow-2xs min-w-0">
+        <div className="flex items-center justify-between gap-2 border-b border-editorial-border pb-3 min-w-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <ArrowsRightLeftIcon className="h-4 w-4 text-accent shrink-0" />
+            <h3 className="font-display font-bold text-sm sm:text-base uppercase tracking-tight text-editorial-text truncate">
               Instant Crypto & Currency Converter
             </h3>
           </div>
-          <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-editorial-surface-subtle text-editorial-muted border border-editorial-border">
+          <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-editorial-surface-subtle text-editorial-muted border border-editorial-border whitespace-nowrap shrink-0">
             {INITIAL_FOREX_PAIRS.length}+ Pairs
           </span>
         </div>
@@ -111,14 +111,14 @@ export function CryptoForexConverterWidget() {
           </div>
         </div>
 
-        <div className="p-4 rounded-lg bg-editorial-surface-subtle border border-editorial-border flex items-center justify-between gap-3">
+        <div className="p-4 rounded-lg bg-editorial-surface-subtle border border-editorial-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             {selectedAsset && <AssetIcon symbol={selectedAsset.symbol} name={selectedAsset.name} size="md" />}
             <div className="min-w-0">
               <div className="text-xs font-mono text-editorial-muted truncate">
                 {amount || '0'} {selectedAsset?.symbol} equals
               </div>
-              <div className="font-mono font-bold text-xl sm:text-2xl text-editorial-text tabular-nums truncate">
+              <div className="font-mono font-bold text-lg sm:text-2xl text-editorial-text tabular-nums">
                 {convertedValue.toLocaleString(undefined, { maximumFractionDigits: 2 })} {targetFiat}
               </div>
             </div>
@@ -126,7 +126,7 @@ export function CryptoForexConverterWidget() {
           {selectedAsset && (
             <Link
               to={localePath(`/markets/${selectedAsset.id}`)}
-              className="px-3 py-1.5 rounded-full border border-editorial-border bg-editorial-surface hover:border-editorial-text text-xs font-sans font-semibold text-editorial-text shrink-0 transition-colors"
+              className="px-3 py-1.5 rounded-full border border-editorial-border bg-editorial-surface hover:border-editorial-text text-xs font-sans font-semibold text-editorial-text w-fit whitespace-nowrap shrink-0 transition-colors"
             >
               View Chart
             </Link>
@@ -135,17 +135,17 @@ export function CryptoForexConverterWidget() {
       </div>
 
       {/* Top Movers (Gainers & Losers) Widget */}
-      <div className="lg:col-span-6 rounded-xl border border-editorial-border bg-editorial-surface p-5 sm:p-6 space-y-4 shadow-2xs">
-        <div className="flex items-center justify-between gap-2 border-b border-editorial-border pb-3">
-          <div className="flex items-center gap-2">
-            <BoltIcon className="h-4 w-4 text-emerald-500" />
-            <h3 className="font-display font-bold text-base uppercase tracking-tight text-editorial-text">
+      <div className="lg:col-span-6 rounded-xl border border-editorial-border bg-editorial-surface p-5 sm:p-6 space-y-4 shadow-2xs min-w-0">
+        <div className="flex items-center justify-between gap-2 border-b border-editorial-border pb-3 min-w-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <BoltIcon className="h-4 w-4 text-emerald-500 shrink-0" />
+            <h3 className="font-display font-bold text-sm sm:text-base uppercase tracking-tight text-editorial-text truncate">
               24h Market Movers
             </h3>
           </div>
           <Link
             to={localePath('/markets/screener')}
-            className="text-xs font-mono text-accent hover:underline"
+            className="text-xs font-mono text-accent hover:underline whitespace-nowrap shrink-0"
           >
             Open Screener
           </Link>
