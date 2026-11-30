@@ -159,30 +159,26 @@ export function EBooks() {
         customJsonLd={JSON.stringify(collectionJsonLd)}
       />
 
-      <div className="max-w-7xl mx-auto space-y-12 sm:space-y-16">
+      <div className="max-w-7xl mx-auto space-y-8 sm:space-y-16 min-w-0 overflow-x-hidden">
         {/* Header & Taxonomy Navigation */}
-        <header className="space-y-6">
+        <header className="space-y-5 sm:space-y-6">
           <Breadcrumbs items={breadcrumbs} />
 
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-editorial-border">
-            <div className="space-y-3 max-w-3xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-sans font-semibold uppercase tracking-widest bg-editorial-surface-subtle border border-editorial-border text-editorial-muted">
-                <ShieldCheckIcon className="h-3.5 w-3.5 text-emerald-500" />
-                <span>Zero Paywalls • Verified Public Domain • Free Direct PDF</span>
-              </div>
-              <h1 className="font-display font-bold text-3xl sm:text-4xl lg:text-5xl uppercase tracking-tight text-editorial-text">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 pb-5 sm:pb-6 border-b border-editorial-border">
+            <div className="space-y-2.5 sm:space-y-3 max-w-3xl min-w-0">
+              <h1 className="font-display font-bold text-2xl sm:text-4xl lg:text-5xl uppercase tracking-tight text-editorial-text">
                 {t.ebooks || 'Public Domain E-Books'}
               </h1>
-              <p className="font-serif text-base sm:text-lg text-editorial-muted leading-relaxed">
+              <p className="font-serif text-sm sm:text-lg text-editorial-muted leading-relaxed line-clamp-3 sm:line-clamp-none">
                 An open repository of foundational intellectual masterworks preserved in the public domain. Read online in our minimalist reader or download original scanned editions with zero telemetry and zero server paywalls.
               </p>
             </div>
 
             <div className="text-start md:text-end shrink-0">
-              <span className="font-display font-bold text-2xl sm:text-3xl text-editorial-text block tabular-nums">
+              <span className="font-display font-bold text-xl sm:text-3xl text-editorial-text block tabular-nums">
                 {filteredEbooks.length} / {ebooksList.length}
               </span>
-              <span className="text-xs font-sans uppercase tracking-widest text-editorial-muted">
+              <span className="text-[11px] sm:text-xs font-sans uppercase tracking-widest text-editorial-muted">
                 Monographs Ingested
               </span>
             </div>

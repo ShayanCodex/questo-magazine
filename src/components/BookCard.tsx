@@ -33,11 +33,11 @@ export function BookCard({ book, detailUrl, onReadOnline, priority = false }: Bo
   };
 
   return (
-    <article className="group rounded-xl border border-editorial-border bg-editorial-surface hover:border-editorial-text/40 transition-all duration-300 overflow-hidden shadow-2xs hover:shadow-md hover:-translate-y-0.5 flex flex-row items-stretch p-3 sm:p-3.5 gap-3.5 sm:gap-4 min-h-[148px]">
+    <article className="group rounded-xl border border-editorial-border bg-editorial-surface hover:border-editorial-text/40 transition-all duration-300 overflow-hidden shadow-2xs hover:shadow-md hover:-translate-y-0.5 flex flex-row items-stretch p-2.5 sm:p-3.5 gap-3 sm:gap-4 min-h-[140px] sm:min-h-[148px] min-w-0">
       {/* Left: Compact Book Cover Thumbnail */}
       <Link
         to={detailUrl}
-        className="w-22 sm:w-26 shrink-0 aspect-[2/3] bg-neutral-950 rounded-lg overflow-hidden relative border border-editorial-border group/cover shadow-xs self-start"
+        className="w-20 sm:w-26 shrink-0 aspect-[2/3] bg-neutral-950 rounded-lg overflow-hidden relative border border-editorial-border group/cover shadow-xs self-start"
       >
         <BookCover
           coverUrl={book.coverUrl}
@@ -63,8 +63,8 @@ export function BookCard({ book, detailUrl, onReadOnline, priority = false }: Bo
       <div className="flex-1 flex flex-col justify-between min-w-0">
         <div className="space-y-1">
           {/* Metadata Row */}
-          <div className="flex items-center justify-between gap-2 text-[10px] font-sans">
-            <span className="px-2 py-0.5 rounded-full bg-editorial-surface-subtle border border-editorial-border font-semibold uppercase tracking-wider text-editorial-muted truncate">
+          <div className="flex items-center justify-between gap-2 text-[10px] font-sans min-w-0">
+            <span className="px-2 py-0.5 rounded-full bg-editorial-surface-subtle border border-editorial-border font-semibold uppercase tracking-wider text-editorial-muted truncate max-w-[145px] sm:max-w-none">
               {book.subdiscipline || book.category}
             </span>
             <span className="text-editorial-muted shrink-0">
@@ -73,8 +73,8 @@ export function BookCard({ book, detailUrl, onReadOnline, priority = false }: Bo
           </div>
 
           {/* Title */}
-          <h3 className="font-display font-bold text-sm sm:text-base text-editorial-text group-hover:text-accent transition-colors line-clamp-1 leading-snug pt-0.5">
-            <Link to={detailUrl} title={book.title}>
+          <h3 className="font-display font-bold text-sm sm:text-base text-editorial-text group-hover:text-accent transition-colors leading-snug pt-0.5 min-w-0">
+            <Link to={detailUrl} title={book.title} className="block truncate">
               {book.title}
             </Link>
           </h3>
@@ -84,8 +84,8 @@ export function BookCard({ book, detailUrl, onReadOnline, priority = false }: Bo
             {book.author}
           </p>
 
-          {/* Curated Context (1-line concise snippet) */}
-          <p className="font-serif text-[11px] text-editorial-muted/90 line-clamp-2 leading-relaxed pt-0.5 hidden xs:block">
+          {/* Curated Context (concise snippet truncated on mobile) */}
+          <p className="font-serif text-[11px] text-editorial-muted/90 truncate sm:whitespace-normal sm:line-clamp-2 leading-relaxed pt-0.5">
             {book.curatedContext}
           </p>
         </div>
