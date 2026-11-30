@@ -64,26 +64,34 @@ export function EBooks() {
     };
   }, []);
 
-  // Live Knowledge Hubs State (Lazy loaded only upon user interaction)
+  // Live Knowledge Hubs State (Prefetched in parallel with fast 2.5s timeout + fallback)
   const [hubTab, setHubTab] = useState<'gastronomy' | 'clinical' | 'encyclopedic' | 'cinema'>('gastronomy');
-  const [hubInteracted, setHubInteracted] = useState(false);
+  const [hubLoading, setHubLoading] = useState(true);
   const [recipes, setRecipes] = useState<CulinaryRecipe[]>([]);
   const [clinicalInfo, setClinicalInfo] = useState<ClinicalDrugInfo | null>(null);
   const [academicSummary, setAcademicSummary] = useState<AcademicSummary | null>(null);
   const [mediaItems, setMediaItems] = useState<CulturalMediaItem[]>([]);
 
   useEffect(() => {
-    if (!hubInteracted) return; // Prevent blocking external API network calls on initial page load
-    if (hubTab === 'gastronomy' && recipes.length === 0) {
-      fetchCulinaryRecipe('bread').then(setRecipes).catch(() => {});
-    } else if (hubTab === 'clinical' && !clinicalInfo) {
-      fetchClinicalDrugInfo('metformin').then(setClinicalInfo).catch(() => {});
-    } else if (hubTab === 'encyclopedic' && !academicSummary) {
-      fetchAcademicSummary('Stoicism').then(setAcademicSummary).catch(() => {});
-    } else if (hubTab === 'cinema' && mediaItems.length === 0) {
-      fetchCulturalMedia('cyberpunk').then(setMediaItems).catch(() => {});
-    }
-  }, [hubTab, hubInteracted, recipes.length, clinicalInfo, academicSummary, mediaItems.length]);
+    let active = true;
+    setHubLoading(true);
+    Promise.allSettled([
+      fetchCulinaryRecipe('bread'),
+      fetchClinicalDrugInfo('metformin'),
+      fetchAcademicSummary('Stoicism'),
+      fetchCulturalMedia('cyberpunk'),
+    ]).then(([rRes, cRes, aRes, mRes]) => {
+      if (!active) return;
+      if (rRes.status === 'fulfilled') setRecipes(rRes.value);
+      if (cRes.status === 'fulfilled') setClinicalInfo(cRes.value);
+      if (aRes.status === 'fulfilled') setAcademicSummary(aRes.value);
+      if (mRes.status === 'fulfilled') setMediaItems(mRes.value);
+      setHubLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Deferred search value guarantees zero typing lag or stutter on 3000+ items
   const deferredQuery = useDeferredValue(searchQuery);
@@ -281,79 +289,86 @@ export function EBooks() {
         </section>
 
         {/* Live Academic & Public Knowledge Hubs Section */}
-        <section className="pt-12 border-t border-editorial-border space-y-8">
+        <section className="pt-10 sm:pt-12 border-t border-editorial-border space-y-6 sm:space-y-8 min-w-0">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 text-xs font-sans font-semibold uppercase tracking-widest text-editorial-muted">
-              <SparklesIcon className="h-3.5 w-3.5 text-editorial-text" />
+            <div className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-sans font-semibold uppercase tracking-widest text-editorial-muted">
+              <SparklesIcon className="h-3.5 w-3.5 text-editorial-text shrink-0" />
               <span>Free Public APIs • Dynamic Edge Telemetry</span>
             </div>
-            <h2 className="font-display font-bold text-2xl sm:text-3xl uppercase tracking-tight text-editorial-text">
+            <h2 className="font-display font-bold text-xl sm:text-3xl uppercase tracking-tight text-editorial-text">
               Real-Time Academic & Cultural Knowledge Hubs
             </h2>
-            <p className="font-serif text-sm sm:text-base text-editorial-muted max-w-3xl">
+            <p className="font-serif text-xs sm:text-base text-editorial-muted max-w-3xl">
               Live telemetry aggregated from keyless public APIs (TheMealDB, OpenFDA, Wikimedia, and Jikan), pairing verified classical heritage with modern computational research.
             </p>
           </div>
 
-          {/* Hub Tab Switcher */}
-          <div className="inline-flex rounded-full border border-editorial-border bg-editorial-surface p-1 shadow-2xs text-xs font-sans">
+          {/* Hub Tab Switcher - 2x2 grid on mobile, inline pill bar on desktop */}
+          <div className="grid grid-cols-2 sm:inline-flex rounded-2xl sm:rounded-full border border-editorial-border bg-editorial-surface p-1 shadow-2xs text-[11px] sm:text-xs font-sans w-full sm:w-auto gap-1">
             <button
               type="button"
-              onClick={() => { setHubInteracted(true); setHubTab('gastronomy'); }}
+              onClick={() => setHubTab('gastronomy')}
               className={cn(
-                'px-4 py-1.5 rounded-full transition-all cursor-pointer font-medium flex items-center gap-1.5',
+                'px-2.5 sm:px-4 py-2 sm:py-1.5 rounded-xl sm:rounded-full transition-all cursor-pointer font-medium flex items-center justify-center gap-1.5 min-w-0',
                 hubTab === 'gastronomy'
                   ? 'bg-editorial-text text-editorial-bg shadow-xs'
                   : 'text-editorial-muted hover:text-editorial-text'
               )}
             >
-              <BeakerIcon className="h-3.5 w-3.5" />
-              <span>Gastronomy (TheMealDB)</span>
+              <BeakerIcon className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">Gastronomy</span>
             </button>
             <button
               type="button"
-              onClick={() => { setHubInteracted(true); setHubTab('clinical'); }}
+              onClick={() => setHubTab('clinical')}
               className={cn(
-                'px-4 py-1.5 rounded-full transition-all cursor-pointer font-medium flex items-center gap-1.5',
+                'px-2.5 sm:px-4 py-2 sm:py-1.5 rounded-xl sm:rounded-full transition-all cursor-pointer font-medium flex items-center justify-center gap-1.5 min-w-0',
                 hubTab === 'clinical'
                   ? 'bg-editorial-text text-editorial-bg shadow-xs'
                   : 'text-editorial-muted hover:text-editorial-text'
               )}
             >
-              <ShieldCheckIcon className="h-3.5 w-3.5" />
-              <span>Clinical Data (OpenFDA)</span>
+              <ShieldCheckIcon className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">Clinical Data</span>
             </button>
             <button
               type="button"
-              onClick={() => { setHubInteracted(true); setHubTab('encyclopedic'); }}
+              onClick={() => setHubTab('encyclopedic')}
               className={cn(
-                'px-4 py-1.5 rounded-full transition-all cursor-pointer font-medium flex items-center gap-1.5',
+                'px-2.5 sm:px-4 py-2 sm:py-1.5 rounded-xl sm:rounded-full transition-all cursor-pointer font-medium flex items-center justify-center gap-1.5 min-w-0',
                 hubTab === 'encyclopedic'
                   ? 'bg-editorial-text text-editorial-bg shadow-xs'
                   : 'text-editorial-muted hover:text-editorial-text'
               )}
             >
-              <AcademicCapIcon className="h-3.5 w-3.5" />
-              <span>Academic Reference (Wikimedia)</span>
+              <AcademicCapIcon className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">Reference</span>
             </button>
             <button
               type="button"
-              onClick={() => { setHubInteracted(true); setHubTab('cinema'); }}
+              onClick={() => setHubTab('cinema')}
               className={cn(
-                'px-4 py-1.5 rounded-full transition-all cursor-pointer font-medium flex items-center gap-1.5',
+                'px-2.5 sm:px-4 py-2 sm:py-1.5 rounded-xl sm:rounded-full transition-all cursor-pointer font-medium flex items-center justify-center gap-1.5 min-w-0',
                 hubTab === 'cinema'
                   ? 'bg-editorial-text text-editorial-bg shadow-xs'
                   : 'text-editorial-muted hover:text-editorial-text'
               )}
             >
-              <FilmIcon className="h-3.5 w-3.5" />
-              <span>Cinema & Media (Jikan)</span>
+              <FilmIcon className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">Cinema & Media</span>
             </button>
           </div>
 
           {/* Active Tab Panel */}
-          <div className="rounded-xl border border-editorial-border bg-editorial-surface p-6 sm:p-8">
-            {hubTab === 'gastronomy' && (
+          <div className="rounded-xl border border-editorial-border bg-editorial-surface p-4 sm:p-8 min-w-0">
+            {hubLoading && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 animate-pulse">
+                <div className="h-44 rounded-lg bg-editorial-surface-subtle border border-editorial-border/40" />
+                <div className="h-44 rounded-lg bg-editorial-surface-subtle border border-editorial-border/40" />
+              </div>
+            )}
+
+            {!hubLoading && hubTab === 'gastronomy' && (
               <div className="space-y-6">
                 <div>
                   <span className="text-xs font-sans uppercase tracking-widest text-editorial-muted">
@@ -398,7 +413,7 @@ export function EBooks() {
               </div>
             )}
 
-            {hubTab === 'clinical' && clinicalInfo && (
+            {!hubLoading && hubTab === 'clinical' && clinicalInfo && (
               <div className="space-y-4">
                 <div>
                   <span className="text-xs font-sans uppercase tracking-widest text-emerald-500 font-semibold">
@@ -424,7 +439,7 @@ export function EBooks() {
               </div>
             )}
 
-            {hubTab === 'encyclopedic' && academicSummary && (
+            {!hubLoading && hubTab === 'encyclopedic' && academicSummary && (
               <div className="space-y-4">
                 <div>
                   <span className="text-xs font-sans uppercase tracking-widest text-editorial-muted">
@@ -449,28 +464,28 @@ export function EBooks() {
               </div>
             )}
 
-            {hubTab === 'cinema' && (
+            {!hubLoading && hubTab === 'cinema' && (
               <div className="space-y-6">
                 <div>
                   <span className="text-xs font-sans uppercase tracking-widest text-editorial-muted">
                     Jikan Open Media Telemetry
                   </span>
-                  <h3 className="font-display font-bold text-xl sm:text-2xl text-editorial-text">
+                  <h3 className="font-display font-bold text-lg sm:text-2xl text-editorial-text">
                     Existential Cinema & Cybernetic Narrative Works
                   </h3>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                   {mediaItems.slice(0, 2).map((item) => (
                     <div
                       key={item.malId}
-                      className="p-5 rounded-lg border border-editorial-border/60 bg-editorial-surface-subtle space-y-3"
+                      className="p-4 sm:p-5 rounded-lg border border-editorial-border/60 bg-editorial-surface-subtle space-y-2.5 sm:space-y-3 min-w-0"
                     >
-                      <div className="flex items-center justify-between text-xs font-sans text-editorial-muted">
-                        <span className="font-semibold text-editorial-text">{item.genres.join(' • ')}</span>
-                        {item.score && <span>★ {item.score} / 10</span>}
+                      <div className="flex items-center justify-between gap-2 text-xs font-sans text-editorial-muted min-w-0">
+                        <span className="font-semibold text-editorial-text truncate">{item.genres.join(' • ')}</span>
+                        {item.score && <span className="shrink-0">★ {item.score} / 10</span>}
                       </div>
-                      <h4 className="font-display font-bold text-lg text-editorial-text">{item.title}</h4>
-                      <p className="font-serif text-xs text-editorial-muted leading-relaxed">
+                      <h4 className="font-display font-bold text-base sm:text-lg text-editorial-text truncate">{item.title}</h4>
+                      <p className="font-serif text-xs text-editorial-muted leading-relaxed line-clamp-4 sm:line-clamp-none">
                         {item.synopsis}
                       </p>
                     </div>
