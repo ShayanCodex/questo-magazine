@@ -200,10 +200,10 @@ export function ForexMatrixWidget() {
         </div>
 
         {/* Right Column (7 Cols): Live Cross Rates Table */}
-        <div className="lg:col-span-7 rounded-lg border border-editorial-border bg-editorial-surface p-5 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-editorial-border/60 pb-3">
+        <div className="lg:col-span-7 rounded-lg border border-editorial-border bg-editorial-surface p-4 sm:p-5 space-y-4 min-w-0">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-editorial-border/60 pb-3 min-w-0">
             {/* Filter Pills */}
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full py-0.5">
               {[
                 { id: 'all', label: 'All Pairs' },
                 { id: 'major', label: 'Major Pairs' },
@@ -214,7 +214,7 @@ export function ForexMatrixWidget() {
                   key={t.id}
                   type="button"
                   onClick={() => setSelectedCategory(t.id as typeof selectedCategory)}
-                  className={`px-2.5 py-1 text-[11px] font-sans rounded-full transition-colors cursor-pointer ${
+                  className={`px-2.5 py-1 text-[11px] font-sans rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     selectedCategory === t.id
                       ? 'bg-editorial-text text-editorial-bg font-semibold shadow-xs'
                       : 'bg-editorial-surface-subtle border border-editorial-border text-editorial-muted hover:text-editorial-text'
@@ -225,21 +225,21 @@ export function ForexMatrixWidget() {
               ))}
             </div>
 
-            <div className="flex items-center gap-1 text-[10px] font-mono text-emerald-500">
-              <CheckBadgeIcon className="h-3.5 w-3.5" />
+            <div className="flex items-center gap-1 text-[10px] font-mono text-emerald-500 whitespace-nowrap shrink-0">
+              <CheckBadgeIcon className="h-3.5 w-3.5 shrink-0" />
               <span>ECB Verified</span>
             </div>
           </div>
 
           {/* Table */}
           <div className="overflow-x-auto">
-            <table className="w-full text-left font-mono text-xs">
+            <table className="w-full min-w-[440px] text-left font-mono text-xs">
               <thead>
                 <tr className="border-b border-editorial-border text-editorial-muted uppercase text-[10px] tracking-wider">
-                  <th className="pb-2 font-semibold">Currency Pair</th>
-                  <th className="pb-2 font-semibold text-right">Exchange Rate</th>
-                  <th className="pb-2 font-semibold text-right">24h Net</th>
-                  <th className="pb-2 font-semibold text-right">Status</th>
+                  <th className="pb-2 pr-4 font-semibold whitespace-nowrap">Currency Pair</th>
+                  <th className="pb-2 px-3 font-semibold text-right whitespace-nowrap">Exchange Rate</th>
+                  <th className="pb-2 px-3 font-semibold text-right whitespace-nowrap">24h Net</th>
+                  <th className="pb-2 pl-3 font-semibold text-right whitespace-nowrap">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-editorial-border/40">
@@ -247,7 +247,7 @@ export function ForexMatrixWidget() {
                   const isPositive = p.changePercent24h >= 0;
                   return (
                     <tr key={p.id} className="hover:bg-editorial-surface-hover/50 transition-colors">
-                      <td className="py-2.5 font-bold text-editorial-text">
+                      <td className="py-2.5 pr-4 font-bold text-editorial-text whitespace-nowrap">
                         <Link
                           to={localePath(`/markets/${p.id}`)}
                           className="hover:text-accent flex items-center gap-1.5 transition-colors group"
@@ -258,21 +258,21 @@ export function ForexMatrixWidget() {
                           </span>
                         </Link>
                       </td>
-                      <td className="py-2.5 text-right font-bold text-editorial-text tabular-nums">
+                      <td className="py-2.5 px-3 text-right font-bold text-editorial-text tabular-nums whitespace-nowrap">
                         {p.rate.toLocaleString(undefined, {
                           minimumFractionDigits: p.quote === 'JPY' || p.quote === 'PKR' ? 2 : 4,
                           maximumFractionDigits: p.quote === 'JPY' || p.quote === 'PKR' ? 2 : 4,
                         })}
                       </td>
                       <td
-                        className={`py-2.5 text-right font-bold tabular-nums ${
+                        className={`py-2.5 px-3 text-right font-bold tabular-nums whitespace-nowrap ${
                           isPositive ? 'text-emerald-500' : 'text-rose-500'
                         }`}
                       >
                         {isPositive ? '+' : ''}
                         {p.changePercent24h.toFixed(2)}%
                       </td>
-                      <td className="py-2.5 text-right">
+                      <td className="py-2.5 pl-3 text-right whitespace-nowrap">
                         <span
                           className={`inline-block px-1.5 py-0.5 rounded text-[9px] font-semibold uppercase ${
                             p.status === 'real-time'

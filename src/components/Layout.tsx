@@ -538,23 +538,25 @@ export function Layout({ tags = [], searchIndex = [] }: LayoutProps) {
           </div>
 
           {/* Bottom Legal & Regulatory Compliance Row */}
-          <div className="pt-8 border-t border-editorial-border/60 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-sans text-editorial-muted">
-            <div className="flex flex-wrap items-center gap-4">
+          <div className="pt-8 pb-6 sm:pb-0 pe-14 sm:pe-0 border-t border-editorial-border/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 text-xs font-sans text-editorial-muted">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 sm:gap-4">
               <span>&copy; 2026 {siteConfig.name} Publishing Group. {t.allRightsReserved || 'All rights reserved.'}</span>
-              <span>•</span>
-              <Link
-                to={localePath('/terms')}
-                className="hover:text-editorial-text underline underline-offset-2 transition-colors"
-              >
-                {t.termsOfService || 'Terms'}
-              </Link>
-              <span>•</span>
-              <Link
-                to={localePath('/privacy')}
-                className="hover:text-editorial-text underline underline-offset-2 transition-colors"
-              >
-                {t.privacyDisclosures || 'Privacy'}
-              </Link>
+              <span className="hidden sm:inline">•</span>
+              <div className="flex items-center gap-3 sm:gap-4">
+                <Link
+                  to={localePath('/terms')}
+                  className="hover:text-editorial-text underline underline-offset-2 transition-colors whitespace-nowrap"
+                >
+                  {t.termsOfService || 'Terms'}
+                </Link>
+                <span>•</span>
+                <Link
+                  to={localePath('/privacy')}
+                  className="hover:text-editorial-text underline underline-offset-2 transition-colors whitespace-nowrap"
+                >
+                  {t.privacyDisclosures || 'Privacy'}
+                </Link>
+              </div>
             </div>
           </div>
         </div>

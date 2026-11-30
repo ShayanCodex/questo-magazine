@@ -417,8 +417,98 @@ export function MarketScreener() {
         </div>
       </div>
 
-      {/* Main Screener Table */}
-      <div className="overflow-x-auto rounded-xl border border-editorial-border bg-editorial-surface shadow-2xs">
+      {/* Mobile Compact Cards (No Horizontal Slide) */}
+      <div className="md:hidden space-y-2.5">
+        {filtered.map((item) => {
+          const isPos = item.changePercent >= 0;
+          const flash = tickFlash[item.id];
+          const formattedPrice = item.price.toLocaleString(undefined, {
+            minimumFractionDigits: item.price < 2 ? 4 : 2,
+            maximumFractionDigits: item.price < 2 ? 4 : 2,
+          });
+
+          return (
+            <div
+              key={item.id}
+              className={`rounded-xl border border-editorial-border bg-editorial-surface p-3.5 space-y-2.5 transition-colors ${
+                flash === 'up'
+                  ? 'bg-emerald-500/10'
+                  : flash === 'down'
+                  ? 'bg-rose-500/10'
+                  : ''
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2 min-w-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="font-mono font-bold text-sm text-editorial-text shrink-0">
+                    {item.symbol}
+                  </span>
+                  <span className="px-1.5 py-0.5 rounded text-[9px] font-mono uppercase font-bold bg-editorial-surface-subtle border border-editorial-border text-editorial-muted shrink-0">
+                    {item.assetClass}
+                  </span>
+                </div>
+                <div className="font-mono font-bold text-sm tabular-nums text-editorial-text whitespace-nowrap shrink-0">
+                  {item.currency === 'USD' ? '$' : ''}
+                  {formattedPrice}{' '}
+                  <span className="text-[10px] font-normal text-editorial-muted">
+                    {item.currency}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 min-w-0">
+                <span className="text-xs font-sans text-editorial-muted truncate">
+                  {item.name}
+                </span>
+                <span
+                  className={`inline-flex items-center gap-1 font-mono font-bold tabular-nums text-xs whitespace-nowrap shrink-0 ${
+                    isPos ? 'text-emerald-500' : 'text-rose-500'
+                  }`}
+                >
+                  {isPos ? (
+                    <ArrowTrendingUpIcon className="w-3.5 h-3.5 shrink-0" />
+                  ) : (
+                    <ArrowTrendingDownIcon className="w-3.5 h-3.5 shrink-0" />
+                  )}
+                  <span>
+                    {isPos ? '+' : ''}
+                    {item.changePercent.toFixed(2)}%
+                  </span>
+                </span>
+              </div>
+
+              <div className="pt-2 border-t border-editorial-border/50 flex items-center justify-between gap-2 text-[11px] font-mono">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="text-editorial-muted whitespace-nowrap">
+                    RSI <strong className="text-editorial-text">{item.rsi}</strong>
+                  </span>
+                  <span
+                    className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase whitespace-nowrap ${
+                      item.signal === 'Strong Buy' || item.signal === 'Buy'
+                        ? 'bg-emerald-500/15 text-emerald-400'
+                        : item.signal === 'Neutral'
+                        ? 'bg-editorial-surface-subtle text-editorial-muted border border-editorial-border'
+                        : 'bg-rose-500/10 text-rose-400'
+                    }`}
+                  >
+                    {item.signal}
+                  </span>
+                </div>
+
+                <Link
+                  to={localePath(`/markets/${item.id}`)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-editorial-text text-editorial-bg text-[11px] font-sans font-semibold hover:opacity-90 transition-opacity whitespace-nowrap shrink-0"
+                >
+                  <span>Full Chart</span>
+                </Link>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Main Screener Table (Desktop) */}
+      <div className="hidden md:block overflow-x-auto rounded-xl border border-editorial-border bg-editorial-surface shadow-2xs">
         <table className="w-full text-start text-xs font-mono">
           <thead className="bg-editorial-surface-subtle border-b border-editorial-border text-editorial-muted uppercase text-[10px] tracking-wider">
             <tr>
