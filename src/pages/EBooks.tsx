@@ -270,7 +270,12 @@ export function EBooks() {
               <Pagination
                 currentPage={currentPage}
                 totalPages={totalPages}
-                onPageChange={setCurrentPage}
+                onPageChange={(page) => {
+                  setCurrentPage(page);
+                  if (typeof window !== 'undefined') {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }
+                }}
                 totalItems={filteredEbooks.length}
                 pageSize={PAGE_SIZE}
                 itemsLabel="monographs"

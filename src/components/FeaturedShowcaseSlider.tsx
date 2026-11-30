@@ -25,9 +25,9 @@ export function FeaturedShowcaseSlider({
   const { t, localePath, language } = useLanguage();
   const isRtl = language.dir === 'rtl';
 
-  // Select 4 primary editorial articles for the showcase carousel with diverse categories
+  // Select up to 10 primary editorial articles for the showcase carousel with diverse categories
   const showcaseArticles = useMemo(() => {
-    if (articles.length > 0 && articles.length <= 5) {
+    if (articles.length > 0 && articles.length <= 10) {
       return articles.filter((a) => Boolean(a.image));
     }
     const list = articles.filter((a) => Boolean(a.image));
@@ -39,14 +39,14 @@ export function FeaturedShowcaseSlider({
       if (!seenCategories.has(category.id)) {
         seenCategories.add(category.id);
         selected.push(art);
-        if (selected.length >= 4) break;
+        if (selected.length >= 10) break;
       }
     }
-    if (selected.length < 4) {
+    if (selected.length < 10) {
       for (const art of list) {
         if (!selected.some((s) => s.slug === art.slug)) {
           selected.push(art);
-          if (selected.length >= 4) break;
+          if (selected.length >= 10) break;
         }
       }
     }

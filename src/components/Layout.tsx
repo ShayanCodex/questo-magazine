@@ -10,6 +10,8 @@ import {
   CheckIcon,
   BookmarkIcon,
   ArrowRightIcon,
+  ArrowLeftIcon,
+  ChevronRightIcon,
   ChevronUpIcon,
 } from '@heroicons/react/24/outline';
 import type { SearchItem } from '../lib/types';
@@ -41,6 +43,7 @@ export interface LayoutProps {
 
 export function Layout({ tags = [], searchIndex = [] }: LayoutProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerView, setDrawerView] = useState<'main' | 'categories' | 'topics' | 'languages'>('main');
   const [searchOpen, setSearchOpen] = useState(false);
   const [readingListOpen, setReadingListOpen] = useState(false);
   const [langDropdownOpen, setLangDropdownOpen] = useState(false);
@@ -234,7 +237,7 @@ export function Layout({ tags = [], searchIndex = [] }: LayoutProps) {
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="group flex items-center justify-center sm:justify-between gap-2 px-3 sm:px-3.5 h-10 min-h-[44px] min-w-[44px] sm:w-40 md:w-44 lg:w-64 rounded-full bg-editorial-surface border border-editorial-border hover:border-editorial-text text-editorial-muted hover:text-editorial-text transition-all cursor-pointer shadow-2xs shrink-0"
+              className="group flex items-center justify-center sm:justify-between gap-2 px-0 sm:px-3.5 h-9 w-9 sm:w-40 md:w-44 lg:w-64 sm:h-10 rounded-full bg-editorial-surface border border-editorial-border hover:border-editorial-text text-editorial-muted hover:text-editorial-text transition-all cursor-pointer shadow-2xs shrink-0"
               aria-label={t.search}
               title={t.searchPlaceholder || 'Search articles...'}
             >
@@ -249,28 +252,30 @@ export function Layout({ tags = [], searchIndex = [] }: LayoutProps) {
               </kbd>
             </button>
 
-            {/* Theme Toggle Button */}
-            <ThemeToggle />
+            {/* Theme Toggle Button (Desktop/Tablet; inside Drawer on mobile) */}
+            <div className="hidden md:inline-flex shrink-0">
+              <ThemeToggle />
+            </div>
 
             {/* Reading List Drawer Trigger Button */}
             <button
               type="button"
               onClick={() => setReadingListOpen(true)}
-              className="inline-flex items-center justify-center gap-1.5 px-3 h-10 min-h-[44px] min-w-[44px] rounded-full bg-editorial-surface border border-editorial-border hover:border-editorial-text text-editorial-text transition-all cursor-pointer shadow-2xs shrink-0 font-sans text-xs font-medium"
+              className="relative inline-flex items-center justify-center gap-1.5 h-9 w-9 sm:w-auto sm:h-10 sm:px-3 rounded-full bg-editorial-surface border border-editorial-border hover:border-editorial-text text-editorial-text transition-all cursor-pointer shadow-2xs shrink-0 font-sans text-xs font-medium"
               title={t.savedReadingList || 'Saved Reading List'}
               aria-label={t.openReadingList || 'Open reading list'}
             >
               <BookmarkIcon className="h-4 w-4 text-editorial-muted group-hover:text-editorial-text" />
               <span className="hidden lg:inline">{t.saved || 'Saved'}</span>
               {readingListCount > 0 && (
-                <span className="w-4 h-4 rounded-full bg-editorial-text text-editorial-bg text-[10px] font-bold flex items-center justify-center">
+                <span className="absolute -top-1 -end-1 sm:static w-4 h-4 rounded-full bg-editorial-text text-editorial-bg text-[10px] font-bold flex items-center justify-center">
                   {readingListCount}
                 </span>
               )}
             </button>
 
-            {/* Interactive 1-Click Language Switcher Dropdown */}
-            <div className="relative shrink-0" ref={langDropdownRef}>
+            {/* Interactive 1-Click Language Switcher Dropdown (Desktop/Tablet; inside Drawer on mobile) */}
+            <div className="relative hidden md:block shrink-0" ref={langDropdownRef}>
               <button
                 type="button"
                 onClick={() => setLangDropdownOpen((prev) => !prev)}
@@ -338,8 +343,11 @@ export function Layout({ tags = [], searchIndex = [] }: LayoutProps) {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => setDrawerOpen(true)}
-              className="lg:hidden text-xs font-sans font-medium gap-1.5 sm:gap-2 h-10 min-h-[44px] min-w-[44px] px-3.5 rounded-full border-editorial-border hover:border-editorial-text cursor-pointer shrink-0"
+              onClick={() => {
+                setDrawerView('main');
+                setDrawerOpen(true);
+              }}
+              className="lg:hidden text-xs font-sans font-medium gap-1.5 h-9 w-9 sm:w-auto sm:h-10 sm:px-3.5 p-0 rounded-full border-editorial-border hover:border-editorial-text cursor-pointer shrink-0"
               aria-label={t.menu}
             >
               <Bars3Icon className="h-4 w-4" />
@@ -552,8 +560,14 @@ export function Layout({ tags = [], searchIndex = [] }: LayoutProps) {
         </div>
       </footer>
 
-      {/* Drawer Navigation - Fully Responsive & Scrollable on Mobile/Desktop */}
-      <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
+      {/* Drawer Navigation - Compact Drill-Down Views (Main -> Categories / Topics / Languages) */}
+      <Sheet
+        open={drawerOpen}
+        onOpenChange={(open) => {
+          setDrawerOpen(open);
+          if (!open) setDrawerView('main');
+        }}
+      >
         <SheetContent
           side="inlineEnd"
           hideDefaultClose={true}
@@ -563,223 +577,246 @@ export function Layout({ tags = [], searchIndex = [] }: LayoutProps) {
           <SheetHeader className="sr-only">
             <SheetTitle>{siteConfig.name} Magazine</SheetTitle>
             <SheetDescription>
-              Main navigation, search, categories, and language selection
+              Main navigation, categories, topics, and language selection
             </SheetDescription>
           </SheetHeader>
 
-          {/* Sticky Responsive Drawer Header */}
-          <div className="sticky top-0 z-20 flex items-center justify-between px-5 sm:px-6 py-4 border-b border-editorial-border bg-editorial-surface/95 backdrop-blur-xs">
-            <QuestoLogo textClassName="text-lg font-bold tracking-tight" />
+          {/* Sticky Responsive Drawer Header with Drill-Down Back Button */}
+          <div className="sticky top-0 z-20 flex items-center justify-between px-5 sm:px-6 py-3.5 border-b border-editorial-border bg-editorial-surface/95 backdrop-blur-xs">
+            {drawerView === 'main' ? (
+              <QuestoLogo textClassName="text-lg font-bold tracking-tight" />
+            ) : (
+              <button
+                type="button"
+                onClick={() => setDrawerView('main')}
+                className="inline-flex items-center gap-2 text-xs font-sans font-bold uppercase tracking-wider text-editorial-text hover:text-accent transition-colors cursor-pointer py-1.5"
+              >
+                <ArrowLeftIcon className="h-4 w-4 rtl:rotate-180" />
+                <span>
+                  {drawerView === 'categories'
+                    ? t.categories || 'Categories'
+                    : drawerView === 'topics'
+                    ? t.topics || 'Topics & Genres'
+                    : t.languages || 'Languages'}
+                </span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setDrawerOpen(false)}
-              className="rounded-sm p-2 text-editorial-muted hover:text-editorial-text hover:bg-editorial-surface-hover transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
+              className="rounded-sm p-2 text-editorial-muted hover:text-editorial-text hover:bg-editorial-surface-hover transition-colors cursor-pointer min-h-[40px] min-w-[40px] flex items-center justify-center"
               aria-label={t.close || 'Close navigation menu'}
             >
               <XMarkIcon className="h-5 w-5 text-editorial-text" />
             </button>
           </div>
 
-          {/* Scrollable Drawer Body with Touch Momentum & Safe Bottom Area */}
-          <div className="flex-1 overflow-y-auto custom-scrollbar overscroll-contain px-5 sm:px-6 py-5 space-y-6">
-            {/* Quick Search in Drawer */}
-            <button
-              type="button"
-              onClick={() => {
-                setDrawerOpen(false);
-                setSearchOpen(true);
-              }}
-              className="w-full flex items-center justify-between p-3 rounded-sm border border-editorial-border hover:border-editorial-text text-editorial-muted hover:text-editorial-text transition-colors text-xs font-sans font-medium uppercase tracking-wider cursor-pointer bg-editorial-surface-subtle"
-            >
-              <span className="flex items-center gap-2">
-                <MagnifyingGlassIcon className="h-4 w-4 text-editorial-text" />
-                <span>{t.search}</span>
-              </span>
-              <kbd className="px-1.5 py-0.5 text-[10px] font-sans font-medium bg-editorial-surface border border-editorial-border rounded-sm">
-                ⌘K
-              </kbd>
-            </button>
-
-            {/* Theme Toggle in Drawer */}
-            <div className="flex items-center justify-between p-3 rounded-sm border border-editorial-border bg-editorial-surface">
-              <span className="text-xs font-sans font-semibold uppercase tracking-wider text-editorial-muted">
-                {t.theme || 'Theme'}
-              </span>
-              <ThemeToggle showLabel={true} />
-            </div>
-
-            {/* Primary Large Links (Home, Articles, Categories) */}
-            <nav className="flex flex-col space-y-3 pt-2">
-              <Link
-                to={localePath('/')}
-                onClick={() => setDrawerOpen(false)}
-                className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-tight hover:text-accent transition-colors"
-              >
-                {t.home}
-              </Link>
-              <Link
-                to={localePath('/markets')}
-                onClick={() => setDrawerOpen(false)}
-                className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-tight hover:text-accent transition-colors flex items-center justify-between"
-              >
-                <span>{t.markets || 'Markets'}</span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 uppercase tracking-widest font-bold">
-                  {language.code === 'ur' ? 'لائیو فیڈ' : language.code === 'ar' ? 'بث حي' : 'Live Feed'}
-                </span>
-              </Link>
-              <Link
-                to={localePath('/articles')}
-                onClick={() => setDrawerOpen(false)}
-                className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-tight hover:text-accent transition-colors"
-              >
-                {t.articles}
-              </Link>
-              <Link
-                to={localePath('/ebooks')}
-                onClick={() => setDrawerOpen(false)}
-                className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-tight hover:text-accent transition-colors flex items-center justify-between"
-              >
-                <span>{t.ebooks || 'E-Books'}</span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 uppercase tracking-widest font-bold">
-                  PDF
-                </span>
-              </Link>
-              <Link
-                to={localePath('/categories')}
-                onClick={() => setDrawerOpen(false)}
-                className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-tight hover:text-accent transition-colors"
-              >
-                {t.categories || 'Categories'}
-              </Link>
-              <Link
-                to={localePath('/tools')}
-                onClick={() => setDrawerOpen(false)}
-                className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-tight hover:text-accent transition-colors flex items-center justify-between"
-              >
-                <span>{t.tools || 'Tools'}</span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-editorial-text/10 text-editorial-text border border-editorial-border uppercase tracking-widest font-bold">
-                  {language.code === 'ur' ? 'مفت' : language.code === 'ar' ? 'مجاني' : 'Zero Cost'}
-                </span>
-              </Link>
-              <button
-                type="button"
-                onClick={() => {
-                  setDrawerOpen(false);
-                  setReadingListOpen(true);
-                }}
-                className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-tight hover:text-accent transition-colors text-start flex items-center justify-between cursor-pointer"
-              >
-                <span>{t.savedReadingList || 'Reading List'}</span>
-                {readingListCount > 0 && (
-                  <span className="text-xs font-sans px-2 py-0.5 rounded-full bg-editorial-text text-editorial-bg font-bold">
-                    {readingListCount}
-                  </span>
-                )}
-              </button>
-            </nav>
-
-            {/* Institutional Publication Pages */}
-            <div className="pt-3 pb-2 flex flex-col space-y-2 border-t border-editorial-border font-sans">
-              <Link
-                to={localePath('/about')}
-                onClick={() => setDrawerOpen(false)}
-                className="text-sm font-semibold uppercase tracking-wider text-editorial-text hover:text-accent transition-colors py-1 flex items-center justify-between"
-              >
-                <span>{t.aboutManifesto || 'About & Masthead'}</span>
-                <ArrowRightIcon className="h-3.5 w-3.5 text-editorial-muted rtl:rotate-180" />
-              </Link>
-              <Link
-                to={localePath('/contact')}
-                onClick={() => setDrawerOpen(false)}
-                className="text-sm font-semibold uppercase tracking-wider text-editorial-text hover:text-accent transition-colors py-1 flex items-center justify-between"
-              >
-                <span>{t.pitchMonograph || 'Pitch a Monograph'}</span>
-                <ArrowRightIcon className="h-3.5 w-3.5 text-editorial-muted rtl:rotate-180" />
-              </Link>
-              <div className="flex items-center gap-4 text-xs font-medium text-editorial-muted pt-1">
-                <Link
-                  to={localePath('/terms')}
-                  onClick={() => setDrawerOpen(false)}
-                  className="hover:text-editorial-text underline"
-                >
-                  {t.termsOfService || 'Terms of Service'}
-                </Link>
-                <span>•</span>
-                <Link
-                  to={localePath('/privacy')}
-                  onClick={() => setDrawerOpen(false)}
-                  className="hover:text-editorial-text underline"
-                >
-                  {t.privacyDisclosures || 'Privacy Disclosures'}
-                </Link>
-              </div>
-            </div>
-
-            {/* Editorial Categories Directory */}
-            <div className="space-y-3 pt-4 border-t border-editorial-border font-sans">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-editorial-muted flex items-center gap-1.5">
-                  <FolderIcon className="h-4 w-4 text-editorial-text" />
-                  <span>{t.categories || 'Categories'}</span>
-                </span>
-                <Link
-                  to={localePath('/categories')}
-                  onClick={() => setDrawerOpen(false)}
-                  className="text-xs font-medium text-accent hover:underline flex items-center gap-1"
-                >
-                  <span>{t.allCategoriesAtoZ || 'View A–Z'}</span>
-                  <ArrowRightIcon className="h-3 w-3 rtl:rotate-180" />
-                </Link>
-              </div>
-
-              <div className="grid grid-cols-1 gap-2">
-                {CATEGORIES.map((cat) => (
-                  <div
-                    key={cat.id}
-                    className="p-3 rounded-lg border border-editorial-border/70 bg-editorial-surface-subtle space-y-2"
+          {/* Scrollable Drawer Body */}
+          <div className="flex-1 overflow-y-auto custom-scrollbar overscroll-contain px-5 sm:px-6 py-4 space-y-5">
+            {drawerView === 'main' && (
+              <>
+                {/* Primary Navigation Links */}
+                <nav className="flex flex-col space-y-2.5">
+                  <Link
+                    to={localePath('/')}
+                    onClick={() => setDrawerOpen(false)}
+                    className="font-display text-xl sm:text-2xl font-bold uppercase tracking-tight hover:text-accent transition-colors py-0.5"
                   >
-                    <Link
-                      to={localePath(`/articles?category=${cat.id}`)}
-                      onClick={() => setDrawerOpen(false)}
-                      className="group flex items-center justify-between transition-colors"
-                    >
-                      <span className="font-sans font-bold text-sm text-editorial-text group-hover:text-accent transition-colors">
-                        {getCategoryShortName(cat.id, language.code)}
+                    {t.home}
+                  </Link>
+                  <Link
+                    to={localePath('/markets')}
+                    onClick={() => setDrawerOpen(false)}
+                    className="font-display text-xl sm:text-2xl font-bold uppercase tracking-tight hover:text-accent transition-colors flex items-center justify-between py-0.5"
+                  >
+                    <span>{t.markets || 'Markets'}</span>
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 uppercase tracking-widest font-bold">
+                      {language.code === 'ur' ? 'لائیو فیڈ' : language.code === 'ar' ? 'بث حي' : 'Live Feed'}
+                    </span>
+                  </Link>
+                  <Link
+                    to={localePath('/articles')}
+                    onClick={() => setDrawerOpen(false)}
+                    className="font-display text-xl sm:text-2xl font-bold uppercase tracking-tight hover:text-accent transition-colors py-0.5"
+                  >
+                    {t.articles}
+                  </Link>
+                  <Link
+                    to={localePath('/ebooks')}
+                    onClick={() => setDrawerOpen(false)}
+                    className="font-display text-xl sm:text-2xl font-bold uppercase tracking-tight hover:text-accent transition-colors flex items-center justify-between py-0.5"
+                  >
+                    <span>{t.ebooks || 'E-Books'}</span>
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 uppercase tracking-widest font-bold">
+                      PDF
+                    </span>
+                  </Link>
+                  <Link
+                    to={localePath('/tools')}
+                    onClick={() => setDrawerOpen(false)}
+                    className="font-display text-xl sm:text-2xl font-bold uppercase tracking-tight hover:text-accent transition-colors flex items-center justify-between py-0.5"
+                  >
+                    <span>{t.tools || 'Tools'}</span>
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-editorial-text/10 text-editorial-text border border-editorial-border uppercase tracking-widest font-bold">
+                      {language.code === 'ur' ? 'مفت' : language.code === 'ar' ? 'مجاني' : 'Zero Cost'}
+                    </span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDrawerOpen(false);
+                      setReadingListOpen(true);
+                    }}
+                    className="font-display text-xl sm:text-2xl font-bold uppercase tracking-tight hover:text-accent transition-colors text-start flex items-center justify-between cursor-pointer py-0.5"
+                  >
+                    <span>{t.savedReadingList || 'Reading List'}</span>
+                    {readingListCount > 0 && (
+                      <span className="text-xs font-sans px-2 py-0.5 rounded-full bg-editorial-text text-editorial-bg font-bold">
+                        {readingListCount}
                       </span>
-                      <ArrowRightIcon className="h-3.5 w-3.5 text-editorial-muted group-hover:text-editorial-text group-hover:translate-x-1 rtl:group-hover:-translate-x-1 rtl:rotate-180 transition-transform" />
+                    )}
+                  </button>
+                </nav>
+
+                {/* Drill-Down Section Triggers (No long scroll!) */}
+                <div className="pt-3 border-t border-editorial-border space-y-2 font-sans">
+                  <button
+                    type="button"
+                    onClick={() => setDrawerView('categories')}
+                    className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg border border-editorial-border bg-editorial-surface-subtle hover:border-editorial-text transition-colors cursor-pointer"
+                  >
+                    <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-editorial-text">
+                      <FolderIcon className="h-4 w-4 text-editorial-muted" />
+                      <span>{t.categories || 'Categories'}</span>
+                    </span>
+                    <span className="flex items-center gap-1.5 text-xs text-editorial-muted">
+                      <span>{CATEGORIES.length}</span>
+                      <ChevronRightIcon className="h-4 w-4 rtl:rotate-180" />
+                    </span>
+                  </button>
+
+                  {tags.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setDrawerView('topics')}
+                      className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg border border-editorial-border bg-editorial-surface-subtle hover:border-editorial-text transition-colors cursor-pointer"
+                    >
+                      <span className="text-xs font-semibold uppercase tracking-wider text-editorial-text">
+                        {t.topics || 'Topics & Genres'}
+                      </span>
+                      <span className="flex items-center gap-1.5 text-xs text-editorial-muted">
+                        <span>{tags.length}</span>
+                        <ChevronRightIcon className="h-4 w-4 rtl:rotate-180" />
+                      </span>
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => setDrawerView('languages')}
+                    className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg border border-editorial-border bg-editorial-surface-subtle hover:border-editorial-text transition-colors cursor-pointer"
+                  >
+                    <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-editorial-text">
+                      <GlobeAltIcon className="h-4 w-4 text-editorial-muted" />
+                      <span>{t.languages || 'Language'}</span>
+                    </span>
+                    <span className="flex items-center gap-1.5 text-xs text-editorial-muted">
+                      <span>{language.name}</span>
+                      <ChevronRightIcon className="h-4 w-4 rtl:rotate-180" />
+                    </span>
+                  </button>
+                </div>
+
+                {/* Compact Theme Toggle Row */}
+                <div className="flex items-center justify-between px-3.5 py-2 rounded-lg border border-editorial-border bg-editorial-surface font-sans">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-editorial-muted">
+                    {t.theme || 'Theme'}
+                  </span>
+                  <ThemeToggle showLabel={true} />
+                </div>
+
+                {/* Compact Institutional Pages */}
+                <div className="pt-3 pb-4 border-t border-editorial-border font-sans space-y-2">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-editorial-muted">
+                    <Link to={localePath('/about')} onClick={() => setDrawerOpen(false)} className="hover:text-editorial-text">
+                      {t.aboutManifesto || 'About'}
                     </Link>
-
-                    {/* Subcategories as clean pills */}
-                    <div className="flex flex-wrap gap-1.5 pt-0.5">
-                      {cat.subcategories.map((sub) => (
-                        <Link
-                          key={sub.id}
-                          to={localePath(`/articles?category=${cat.id}&subcategory=${sub.id}`)}
-                          onClick={() => setDrawerOpen(false)}
-                          className="px-2.5 py-0.5 text-[11px] rounded-full bg-editorial-surface border border-editorial-border/60 text-editorial-muted hover:text-editorial-text hover:border-editorial-text transition-colors font-medium"
-                        >
-                          {getSubcategoryName(sub.id, language.code)}
-                        </Link>
-                      ))}
-                    </div>
+                    <Link to={localePath('/contact')} onClick={() => setDrawerOpen(false)} className="hover:text-editorial-text">
+                      {t.pitchMonograph || 'Contact'}
+                    </Link>
+                    <Link to={localePath('/terms')} onClick={() => setDrawerOpen(false)} className="hover:text-editorial-text">
+                      {t.termsOfService || 'Terms'}
+                    </Link>
+                    <Link to={localePath('/privacy')} onClick={() => setDrawerOpen(false)} className="hover:text-editorial-text">
+                      {t.privacyDisclosures || 'Privacy'}
+                    </Link>
                   </div>
-                ))}
-              </div>
-            </div>
+                </div>
+              </>
+            )}
 
-            {/* Curated Topics */}
-            {tags.length > 0 && (
-              <div className="space-y-2.5 pt-4 border-t border-editorial-border font-sans">
+            {drawerView === 'categories' && (
+              <div className="space-y-3 font-sans pb-6">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-editorial-muted">
-                    {t.topics}
+                  <span className="text-xs font-semibold uppercase tracking-wider text-editorial-muted">
+                    All {CATEGORIES.length} Disciplines
+                  </span>
+                  <Link
+                    to={localePath('/categories')}
+                    onClick={() => setDrawerOpen(false)}
+                    className="text-xs font-medium text-accent hover:underline flex items-center gap-1"
+                  >
+                    <span>{t.allCategoriesAtoZ || 'View A–Z'}</span>
+                    <ArrowRightIcon className="h-3 w-3 rtl:rotate-180" />
+                  </Link>
+                </div>
+
+                <div className="grid grid-cols-1 gap-2">
+                  {CATEGORIES.map((cat) => (
+                    <div
+                      key={cat.id}
+                      className="p-3 rounded-lg border border-editorial-border/70 bg-editorial-surface-subtle space-y-2"
+                    >
+                      <Link
+                        to={localePath(`/articles?category=${cat.id}`)}
+                        onClick={() => setDrawerOpen(false)}
+                        className="group flex items-center justify-between transition-colors"
+                      >
+                        <span className="font-sans font-bold text-sm text-editorial-text group-hover:text-accent transition-colors">
+                          {getCategoryShortName(cat.id, language.code)}
+                        </span>
+                        <ArrowRightIcon className="h-3.5 w-3.5 text-editorial-muted group-hover:text-editorial-text rtl:rotate-180" />
+                      </Link>
+                      <div className="flex flex-wrap gap-1.5">
+                        {cat.subcategories.map((sub) => (
+                          <Link
+                            key={sub.id}
+                            to={localePath(`/articles?category=${cat.id}&subcategory=${sub.id}`)}
+                            onClick={() => setDrawerOpen(false)}
+                            className="px-2.5 py-0.5 text-[11px] rounded-full bg-editorial-surface border border-editorial-border/60 text-editorial-muted hover:text-editorial-text hover:border-editorial-text transition-colors font-medium"
+                          >
+                            {getSubcategoryName(sub.id, language.code)}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {drawerView === 'topics' && (
+              <div className="space-y-3 font-sans pb-6">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-editorial-muted">
+                    {t.topics || 'Topics & Genres'}
                   </span>
                   <Link
                     to={localePath('/articles')}
                     onClick={() => setDrawerOpen(false)}
                     className="text-xs font-medium text-editorial-muted hover:text-editorial-text underline"
                   >
-                    All Tags
+                    All Articles
                   </Link>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -797,36 +834,37 @@ export function Layout({ tags = [], searchIndex = [] }: LayoutProps) {
               </div>
             )}
 
-            {/* Pinned Language List with Safe Bottom Spacing */}
-            <div className="pt-4 pb-8 border-t border-editorial-border space-y-3 font-sans">
-              <span className="text-xs font-semibold text-editorial-muted block">
-                {t.languages}
-              </span>
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                {siteConfig.languages.map((lang) => {
-                  const targetPath = switchLanguagePath(lang.code, currentPath);
-                  const isCurrent = lang.code === language.code;
+            {drawerView === 'languages' && (
+              <div className="space-y-3 font-sans pb-6">
+                <span className="text-xs font-semibold uppercase tracking-wider text-editorial-muted block">
+                  {t.languages || 'Select Language'}
+                </span>
+                <div className="grid grid-cols-1 gap-2 text-sm">
+                  {siteConfig.languages.map((lang) => {
+                    const targetPath = switchLanguagePath(lang.code, currentPath);
+                    const isCurrent = lang.code === language.code;
 
-                  return (
-                    <Link
-                      key={lang.code}
-                      to={targetPath}
-                      onClick={() => setDrawerOpen(false)}
-                      className={`px-3 py-2 rounded-lg border transition-colors flex items-center justify-between font-medium ${
-                        isCurrent
-                          ? 'border-editorial-text text-editorial-text font-semibold bg-editorial-surface-hover shadow-xs'
-                          : 'border-editorial-border text-editorial-muted hover:text-editorial-text hover:border-editorial-text bg-editorial-surface-subtle'
-                      }`}
-                      aria-current={isCurrent ? 'true' : undefined}
-                      hrefLang={lang.code}
-                    >
-                      <span>{lang.name}</span>
-                      {isCurrent && <span className="h-1.5 w-1.5 rounded-full bg-editorial-text" />}
-                    </Link>
-                  );
-                })}
+                    return (
+                      <Link
+                        key={lang.code}
+                        to={targetPath}
+                        onClick={() => setDrawerOpen(false)}
+                        className={`px-3.5 py-2.5 rounded-lg border transition-colors flex items-center justify-between font-medium ${
+                          isCurrent
+                            ? 'border-editorial-text text-editorial-text font-semibold bg-editorial-surface-hover shadow-xs'
+                            : 'border-editorial-border text-editorial-muted hover:text-editorial-text hover:border-editorial-text bg-editorial-surface-subtle'
+                        }`}
+                        aria-current={isCurrent ? 'true' : undefined}
+                        hrefLang={lang.code}
+                      >
+                        <span>{lang.name}</span>
+                        {isCurrent && <CheckIcon className="h-4 w-4 text-editorial-text" />}
+                      </Link>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </SheetContent>
       </Sheet>

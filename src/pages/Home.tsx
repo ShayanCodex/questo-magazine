@@ -43,7 +43,7 @@ function pickEditorialSections(allArticles: ArticleData[], randomize = false): E
     pool = [...pool].sort(() => Math.random() - 0.5);
   }
 
-  // 1. Pick 4 diverse articles for the Top Hero Slider
+  // 1. Pick 10 diverse articles for the Top Hero Slider
   const slider: ArticleData[] = [];
   const sliderCats = new Set<string>();
   for (const art of pool) {
@@ -51,14 +51,14 @@ function pickEditorialSections(allArticles: ArticleData[], randomize = false): E
     if (!sliderCats.has(category.id)) {
       sliderCats.add(category.id);
       slider.push(art);
-      if (slider.length >= 4) break;
+      if (slider.length >= 10) break;
     }
   }
-  if (slider.length < 4) {
+  if (slider.length < 10) {
     for (const art of pool) {
       if (!slider.some((s) => s.slug === art.slug)) {
         slider.push(art);
-        if (slider.length >= 4) break;
+        if (slider.length >= 10) break;
       }
     }
   }
@@ -110,11 +110,16 @@ export function Home() {
   const pathname = loaderData.pathname || '/';
   const { language, t, localePath } = useLanguage();
 
-  // Deterministic editorial selection for SSG, crawl stability, and consistent internal link equity
-  const sections = useMemo<EditorialSections>(
+  // Deterministic editorial selection for SSG, rotated client-side on mount/route change
+  const initialSections = useMemo<EditorialSections>(
     () => pickEditorialSections(articles, false),
     [articles]
   );
+  const [sections, setSections] = useState<EditorialSections>(initialSections);
+
+  useEffect(() => {
+    setSections(pickEditorialSections(articles, true));
+  }, [articles, pathname, language.code]);
 
   const browseScrollRef = useRef<HTMLDivElement>(null);
   const [canScrollBrowseLeft, setCanScrollBrowseLeft] = useState(false);

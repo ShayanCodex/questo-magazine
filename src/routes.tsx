@@ -10,6 +10,7 @@ import {
 import { getArticleCategory, getCategoryById } from './lib/categories';
 import { getAuthorBySlug } from './data/authors';
 import { LanguageRoot } from './components/LanguageRoot';
+import { RouteErrorBoundary } from './components/RouteErrorBoundary';
 import { PageWidgetSkeleton } from './components/WidgetSkeleton';
 import { Home } from './pages/Home';
 import { Articles } from './pages/Articles';
@@ -63,6 +64,7 @@ function createLanguageSubtree(lang: typeof defaultLangObj): RouteRecord {
   return {
     path,
     element: <LanguageRoot language={lang} />,
+    errorElement: <RouteErrorBoundary />,
     loader: async () => {
       const allTags = await loadAllTags();
       return { tags: allTags.slice(0, 120) };

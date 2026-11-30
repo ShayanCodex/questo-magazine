@@ -33,6 +33,11 @@ export async function loadJsonAsset<T>(filename: string): Promise<T> {
     throw new Error(`Failed to fetch /data/${filename}.gz (${res.status})`);
   }
 
+  const contentType = res.headers.get('content-type') || '';
+  if (contentType.includes('text/html')) {
+    throw new Error(`Unexpected HTML response for /data/${filename}.gz`);
+  }
+
   const bytes = new Uint8Array(await res.arrayBuffer());
   const isGzip = bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b;
   if (isGzip && typeof DecompressionStream !== 'undefined') {
@@ -40,7 +45,11 @@ export async function loadJsonAsset<T>(filename: string): Promise<T> {
     return (await new Response(decompressed).json()) as T;
   }
 
-  return JSON.parse(new TextDecoder().decode(bytes)) as T;
+  const text = new TextDecoder().decode(bytes);
+  if (text.trimStart().startsWith('<')) {
+    throw new Error(`Received HTML instead of JSON for /data/${filename}.gz`);
+  }
+  return JSON.parse(text) as T;
 }
 
 async function fetchShard(langCode: string, shardIdx: number): Promise<ArticleData[]> {
