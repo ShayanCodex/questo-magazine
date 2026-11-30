@@ -105,26 +105,26 @@ export function GlobalMarketOverview({ colorTheme = 'dark' }: GlobalMarketOvervi
   return (
     <section className="space-y-6">
       {/* Section Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-editorial-border pb-4">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-editorial-muted mb-1">
-            <GlobeAmericasIcon className="h-4 w-4" />
-            <span>Worldwide Market Intelligence • Stage 1</span>
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-editorial-border pb-4 min-w-0">
+        <div className="min-w-0 flex-1 space-y-1">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-editorial-muted min-w-0">
+            <GlobeAmericasIcon className="h-4 w-4 shrink-0" />
+            <span className="truncate">Worldwide Market Intelligence • Stage 1</span>
           </div>
-          <h2 className="font-display font-bold text-2xl sm:text-3xl uppercase tracking-tight text-editorial-text">
+          <h2 className="font-display font-bold text-xl sm:text-3xl uppercase tracking-tight text-editorial-text truncate">
             Global Equity Indices
           </h2>
-          <p className="font-serif text-xs sm:text-sm text-editorial-muted mt-1 max-w-2xl">
+          <p className="font-serif text-xs sm:text-sm text-editorial-muted max-w-2xl line-clamp-2 leading-relaxed">
             Live and 15-minute delayed benchmark indices across the Americas, Europe, Asia-Pacific, and the Middle East with certified source transparency.
           </p>
         </div>
 
         {/* View Switcher Pill */}
-        <div className="flex items-center gap-1.5 p-1 rounded-full border border-editorial-border bg-editorial-surface self-start md:self-auto">
+        <div className="grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 rounded-full border border-editorial-border bg-editorial-surface w-full sm:w-auto max-w-full shrink-0">
           <button
             type="button"
             onClick={() => setViewMode('cards')}
-            className={`px-3 py-1 text-xs font-sans font-medium rounded-full transition-colors cursor-pointer ${
+            className={`px-2.5 sm:px-3 py-1.5 sm:py-1 text-xs font-sans font-medium rounded-full transition-colors cursor-pointer truncate min-w-0 text-center ${
               viewMode === 'cards'
                 ? 'bg-editorial-text text-editorial-bg font-semibold shadow-xs'
                 : 'text-editorial-muted hover:text-editorial-text'
@@ -135,7 +135,7 @@ export function GlobalMarketOverview({ colorTheme = 'dark' }: GlobalMarketOvervi
           <button
             type="button"
             onClick={() => setViewMode('tradingview')}
-            className={`px-3 py-1 text-xs font-sans font-medium rounded-full transition-colors cursor-pointer ${
+            className={`px-2.5 sm:px-3 py-1.5 sm:py-1 text-xs font-sans font-medium rounded-full transition-colors cursor-pointer truncate min-w-0 text-center ${
               viewMode === 'tradingview'
                 ? 'bg-editorial-text text-editorial-bg font-semibold shadow-xs'
                 : 'text-editorial-muted hover:text-editorial-text'
@@ -148,8 +148,8 @@ export function GlobalMarketOverview({ colorTheme = 'dark' }: GlobalMarketOvervi
 
       {/* Regional Filter Bar (Only in Card Mode) */}
       {viewMode === 'cards' && (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar max-w-full py-0.5">
             {[
               { id: 'all', label: 'All Regions' },
               { id: 'americas', label: 'Americas' },
@@ -161,7 +161,7 @@ export function GlobalMarketOverview({ colorTheme = 'dark' }: GlobalMarketOvervi
                 key={tab.id}
                 type="button"
                 onClick={() => setSelectedRegion(tab.id)}
-                className={`px-3 py-1.5 rounded-full text-xs font-sans transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-full text-xs font-sans transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                   selectedRegion === tab.id
                     ? 'bg-editorial-text text-editorial-bg font-semibold shadow-xs'
                     : 'bg-editorial-surface border border-editorial-border text-editorial-muted hover:text-editorial-text hover:border-editorial-text'
