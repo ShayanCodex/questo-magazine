@@ -371,8 +371,8 @@ export function Home() {
                   )}
 
                   {/* Article Details */}
-                  <div className="flex-1 space-y-2">
-                    <h3 className="font-display font-bold text-xl sm:text-2xl text-editorial-text group-hover:text-accent transition-colors tracking-tight">
+                  <div className="flex-1 min-w-0 w-full space-y-2">
+                    <h3 className="font-display font-bold text-xl sm:text-2xl text-editorial-text group-hover:text-accent transition-colors tracking-tight truncate">
                       <Link to={localePath(`/articles/${article.slug}`)}>
                         {article.title}
                       </Link>
@@ -382,28 +382,30 @@ export function Home() {
                       {article.excerpt}
                     </p>
 
-                    <div className="pt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-sans text-editorial-muted">
-                      <div className="flex items-center gap-1.5">
-                        <div className="w-4 h-4 rounded-full bg-editorial-surface-subtle border border-editorial-border flex items-center justify-center text-[9px] font-bold text-editorial-text shrink-0">
-                          {article.author.charAt(0)}
+                    <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-sans text-editorial-muted">
+                      <div className="flex items-center gap-x-2 min-w-0">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <div className="w-4 h-4 rounded-full bg-editorial-surface-subtle border border-editorial-border flex items-center justify-center text-[9px] font-bold text-editorial-text shrink-0">
+                            {article.author.charAt(0)}
+                          </div>
+                          <span className="text-editorial-text font-medium truncate">{article.author}</span>
                         </div>
-                        <span className="text-editorial-text font-medium">{article.author}</span>
+                        <span className="shrink-0">•</span>
+                        <span className="whitespace-nowrap shrink-0">{formattedDate}</span>
+                        <span className="shrink-0">•</span>
+                        <span className="whitespace-nowrap shrink-0">{readingTime}</span>
                       </div>
-                      <span>•</span>
-                      <span>{formattedDate}</span>
-                      <span>•</span>
-                      <span>{readingTime}</span>
-                      <span>•</span>
-                      <ArticleViewCount path={`/articles/${article.slug}`} slug={article.slug} compact />
-                      {article.tags && article.tags.length > 0 && (
-                        <span className="ltr:ml-auto rtl:mr-auto">
-                          <Link to={localePath(`/tags/${article.tags[0]}`)}>
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-sans font-medium bg-editorial-surface-subtle border border-editorial-border/70 text-editorial-text/80 hover:text-editorial-text hover:border-editorial-text transition-all">
+
+                      <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                        <ArticleViewCount path={`/articles/${article.slug}`} slug={article.slug} compact />
+                        {article.tags && article.tags.length > 0 && (
+                          <Link to={localePath(`/tags/${article.tags[0]}`)} className="shrink-0">
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-sans font-medium bg-editorial-surface-subtle border border-editorial-border/70 text-editorial-text/80 hover:text-editorial-text hover:border-editorial-text transition-all whitespace-nowrap">
                               {formatTopicName(article.tags[0])}
                             </span>
                           </Link>
-                        </span>
-                      )}
+                        )}
+                      </div>
                     </div>
                   </div>
                 </article>
