@@ -14,13 +14,12 @@ import { LanguageRoot } from './components/LanguageRoot';
 import { RouteErrorBoundary } from './components/RouteErrorBoundary';
 import { PageWidgetSkeleton } from './components/WidgetSkeleton';
 import { Home } from './pages/Home';
-import { Articles } from './pages/Articles';
-import { Categories } from './pages/Categories';
-import { CategoryDetail } from './pages/CategoryDetail';
-import { Article } from './pages/Article';
-import { NotFound } from './pages/NotFound';
-
 import {
+  Articles,
+  Categories,
+  CategoryDetail,
+  Article,
+  NotFound,
   Author,
   Tag,
   About,
@@ -83,7 +82,7 @@ function createLanguageSubtree(lang: typeof defaultLangObj): RouteRecord {
       },
       {
         path: 'articles',
-        element: <Articles />,
+        element: withSuspense(Articles),
         loader: async ({ request }) => {
           const url = new URL(request.url);
           const articles = await loadRecentArticleCards(lang.code);
@@ -144,7 +143,7 @@ function createLanguageSubtree(lang: typeof defaultLangObj): RouteRecord {
       },
       {
         path: 'categories',
-        element: <Categories />,
+        element: withSuspense(Categories),
         loader: async ({ request }) => {
           const url = new URL(request.url);
           const articles = await loadRecentArticleCards(lang.code);
@@ -153,7 +152,7 @@ function createLanguageSubtree(lang: typeof defaultLangObj): RouteRecord {
       },
       {
         path: 'categories/:slug',
-        element: <CategoryDetail />,
+        element: withSuspense(CategoryDetail),
         loader: async ({ params, request }) => {
           const slug = params.slug;
           if (!slug) {
@@ -174,7 +173,7 @@ function createLanguageSubtree(lang: typeof defaultLangObj): RouteRecord {
             pathname: url.pathname,
           };
         },
-        errorElement: <NotFound />,
+        errorElement: withSuspense(NotFound),
       },
       {
         path: 'authors/:slug',
@@ -200,7 +199,7 @@ function createLanguageSubtree(lang: typeof defaultLangObj): RouteRecord {
             pathname: url.pathname,
           };
         },
-        errorElement: <NotFound />,
+        errorElement: withSuspense(NotFound),
       },
       {
         path: 'about',
@@ -216,7 +215,7 @@ function createLanguageSubtree(lang: typeof defaultLangObj): RouteRecord {
       },
       {
         path: 'articles/:slug',
-        element: <Article />,
+        element: withSuspense(Article),
         loader: async ({ params, request }) => {
           const slug = params.slug;
           if (!slug) {
@@ -259,7 +258,7 @@ function createLanguageSubtree(lang: typeof defaultLangObj): RouteRecord {
             pathname: url.pathname,
           };
         },
-        errorElement: <NotFound />,
+        errorElement: withSuspense(NotFound),
       },
       {
         path: 'tags/:tag',
@@ -278,7 +277,7 @@ function createLanguageSubtree(lang: typeof defaultLangObj): RouteRecord {
             pathname: url.pathname,
           };
         },
-        errorElement: <NotFound />,
+        errorElement: withSuspense(NotFound),
       },
       {
         path: 'privacy',
@@ -302,7 +301,7 @@ function createLanguageSubtree(lang: typeof defaultLangObj): RouteRecord {
         : []),
       {
         path: '*',
-        element: <NotFound />,
+        element: withSuspense(NotFound),
       },
     ],
   };
@@ -316,7 +315,7 @@ export const routes: RouteRecord[] = [
     children: [
       {
         path: '*',
-        element: <NotFound />,
+        element: withSuspense(NotFound),
       },
     ],
   },

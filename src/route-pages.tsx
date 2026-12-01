@@ -1,5 +1,14 @@
 import { lazy } from 'react';
 
+export const Articles = lazy(() => import('./pages/Articles').then((m) => ({ default: m.Articles })));
+export const Categories = lazy(() =>
+  import('./pages/Categories').then((m) => ({ default: m.Categories }))
+);
+export const CategoryDetail = lazy(() =>
+  import('./pages/CategoryDetail').then((m) => ({ default: m.CategoryDetail }))
+);
+export const Article = lazy(() => import('./pages/Article').then((m) => ({ default: m.Article })));
+export const NotFound = lazy(() => import('./pages/NotFound').then((m) => ({ default: m.NotFound })));
 export const Author = lazy(() => import('./pages/Author').then((m) => ({ default: m.Author })));
 export const Tag = lazy(() => import('./pages/Tag').then((m) => ({ default: m.Tag })));
 export const About = lazy(() => import('./pages/About').then((m) => ({ default: m.About })));

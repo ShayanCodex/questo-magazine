@@ -10,7 +10,11 @@ export function RouteErrorBoundary() {
     message.includes('<!DOCTYPE') ||
     message.includes("Unexpected token '<'") ||
     message.includes('Failed to fetch dynamically imported module') ||
-    message.includes('Importing a module script failed');
+    message.includes('Importing a module script failed') ||
+    message.includes('ChunkLoadError') ||
+    message.includes('Loading chunk') ||
+    message.includes('Loading CSS chunk') ||
+    message.includes('Load failed');
 
   useEffect(() => {
     if (!isStaleAssetError || typeof window === 'undefined') return;
