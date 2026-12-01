@@ -1,7 +1,4 @@
 import { useState, useMemo } from 'react';
-import {
-  ShieldCheckIcon,
-} from '@heroicons/react/24/outline';
 import { Seo } from '../../components/Seo';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
 import { useLanguage } from '../../lib/lang-context';
@@ -124,49 +121,51 @@ export function FinancialCalculator() {
 
       {/* Header */}
       <div className="space-y-3 border-b border-editorial-border pb-6">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono uppercase bg-editorial-surface border border-editorial-border text-editorial-text">
-          <ShieldCheckIcon className="w-3.5 h-3.5 text-emerald-500" />
-          <span>Real-Time In-Browser Calculations • 100% Private Financial Data</span>
-        </div>
-        <h1 className="text-3xl sm:text-4xl font-bold font-sans tracking-tight text-editorial-text">
+        <h1 className="text-2xl sm:text-4xl font-bold font-sans tracking-tight text-editorial-text">
           Financial Intelligence &amp; Wealth Calculator
         </h1>
-        <p className="font-serif text-editorial-muted text-base sm:text-lg leading-relaxed max-w-3xl">
+        <p className="font-serif text-editorial-muted text-sm sm:text-lg leading-relaxed max-w-3xl">
           Model compound interest accumulation, loan payment amortization schedules, and long-term purchasing power erosion with institutional precision.
         </p>
       </div>
 
       {/* Tab Switcher */}
-      <div className="flex border-b border-editorial-border gap-6 text-xs uppercase tracking-wider font-semibold font-sans">
+      <div className="grid grid-cols-3 sm:flex border-b border-editorial-border sm:gap-6 text-[11px] sm:text-xs uppercase tracking-wider font-semibold font-sans">
         <button
+          type="button"
           onClick={() => setActiveTab('compound')}
-          className={`pb-3 transition-colors cursor-pointer border-b-2 -mb-px ${
+          className={`pb-3 transition-colors cursor-pointer border-b-2 -mb-px text-center sm:text-start whitespace-nowrap truncate px-1 sm:px-0 ${
             activeTab === 'compound'
               ? 'border-editorial-text text-editorial-text'
               : 'border-transparent text-editorial-muted hover:text-editorial-text'
           }`}
         >
-          Compound Interest &amp; Wealth
+          <span className="sm:hidden">Compound</span>
+          <span className="hidden sm:inline">Compound Interest &amp; Wealth</span>
         </button>
         <button
+          type="button"
           onClick={() => setActiveTab('loan')}
-          className={`pb-3 transition-colors cursor-pointer border-b-2 -mb-px ${
+          className={`pb-3 transition-colors cursor-pointer border-b-2 -mb-px text-center sm:text-start whitespace-nowrap truncate px-1 sm:px-0 ${
             activeTab === 'loan'
               ? 'border-editorial-text text-editorial-text'
               : 'border-transparent text-editorial-muted hover:text-editorial-text'
           }`}
         >
-          Loan &amp; Mortgage Amortization
+          <span className="sm:hidden">Loans</span>
+          <span className="hidden sm:inline">Loan &amp; Mortgage Amortization</span>
         </button>
         <button
+          type="button"
           onClick={() => setActiveTab('inflation')}
-          className={`pb-3 transition-colors cursor-pointer border-b-2 -mb-px ${
+          className={`pb-3 transition-colors cursor-pointer border-b-2 -mb-px text-center sm:text-start whitespace-nowrap truncate px-1 sm:px-0 ${
             activeTab === 'inflation'
               ? 'border-editorial-text text-editorial-text'
               : 'border-transparent text-editorial-muted hover:text-editorial-text'
           }`}
         >
-          Inflation &amp; Purchasing Power
+          <span className="sm:hidden">Inflation</span>
+          <span className="hidden sm:inline">Inflation &amp; Purchasing Power</span>
         </button>
       </div>
 
@@ -240,23 +239,23 @@ export function FinancialCalculator() {
             </div>
           </div>
 
-          <div className="lg:col-span-7 space-y-6">
-            <div className="grid grid-cols-3 gap-3">
-              <div className="p-4 bg-editorial-surface border border-editorial-border rounded-xl">
-                <span className="text-[10px] font-mono text-editorial-muted uppercase block">Final Portfolio</span>
-                <span className="text-lg sm:text-xl font-mono font-bold text-emerald-500">
+          <div className="lg:col-span-7 space-y-6 min-w-0">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="p-3.5 sm:p-4 bg-editorial-surface border border-editorial-border rounded-xl flex items-center justify-between sm:block gap-2 min-w-0">
+                <span className="text-[10px] font-mono text-editorial-muted uppercase block whitespace-nowrap">Final Portfolio</span>
+                <span className="text-lg sm:text-xl font-mono font-bold text-emerald-500 tabular-nums truncate">
                   {formatCurrency(compoundResults.finalBalance)}
                 </span>
               </div>
-              <div className="p-4 bg-editorial-surface border border-editorial-border rounded-xl">
-                <span className="text-[10px] font-mono text-editorial-muted uppercase block">Total Deposits</span>
-                <span className="text-base sm:text-lg font-mono font-bold text-editorial-text">
+              <div className="p-3.5 sm:p-4 bg-editorial-surface border border-editorial-border rounded-xl flex items-center justify-between sm:block gap-2 min-w-0">
+                <span className="text-[10px] font-mono text-editorial-muted uppercase block whitespace-nowrap">Total Deposits</span>
+                <span className="text-base sm:text-lg font-mono font-bold text-editorial-text tabular-nums truncate">
                   {formatCurrency(compoundResults.totalInvested)}
                 </span>
               </div>
-              <div className="p-4 bg-editorial-surface border border-editorial-border rounded-xl">
-                <span className="text-[10px] font-mono text-editorial-muted uppercase block">Compound Growth</span>
-                <span className="text-base sm:text-lg font-mono font-bold text-emerald-500">
+              <div className="p-3.5 sm:p-4 bg-editorial-surface border border-editorial-border rounded-xl flex items-center justify-between sm:block gap-2 min-w-0">
+                <span className="text-[10px] font-mono text-editorial-muted uppercase block whitespace-nowrap">Compound Growth</span>
+                <span className="text-base sm:text-lg font-mono font-bold text-emerald-500 tabular-nums truncate">
                   {formatCurrency(compoundResults.totalInterest)}
                 </span>
               </div>
@@ -385,16 +384,16 @@ export function FinancialCalculator() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div className="p-4 bg-editorial-surface border border-editorial-border rounded-xl">
-                <span className="text-[10px] font-mono text-editorial-muted uppercase block">Total Principal Repaid</span>
-                <span className="text-base font-mono font-bold text-editorial-text">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+              <div className="p-3.5 sm:p-4 bg-editorial-surface border border-editorial-border rounded-xl flex items-center justify-between sm:block gap-2 min-w-0">
+                <span className="text-[10px] font-mono text-editorial-muted uppercase block whitespace-nowrap">Total Principal Repaid</span>
+                <span className="text-base font-mono font-bold text-editorial-text tabular-nums truncate">
                   {formatCurrency(loanAmount)}
                 </span>
               </div>
-              <div className="p-4 bg-editorial-surface border border-editorial-border rounded-xl">
-                <span className="text-[10px] font-mono text-editorial-muted uppercase block">Total Interest Paid</span>
-                <span className="text-base font-mono font-bold text-red-500">
+              <div className="p-3.5 sm:p-4 bg-editorial-surface border border-editorial-border rounded-xl flex items-center justify-between sm:block gap-2 min-w-0">
+                <span className="text-[10px] font-mono text-editorial-muted uppercase block whitespace-nowrap">Total Interest Paid</span>
+                <span className="text-base font-mono font-bold text-red-500 tabular-nums truncate">
                   {formatCurrency(loanResults.totalInterest)}
                 </span>
               </div>

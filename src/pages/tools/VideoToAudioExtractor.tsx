@@ -3,7 +3,6 @@ import {
   MusicalNoteIcon,
   VideoCameraIcon,
   ArrowDownTrayIcon,
-  ShieldCheckIcon,
   SparklesIcon,
   PauseIcon,
   CheckCircleIcon,
@@ -235,14 +234,10 @@ export function VideoToAudioExtractor() {
 
       {/* Header */}
       <div className="space-y-3 border-b border-editorial-border pb-6">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono uppercase bg-editorial-surface border border-editorial-border text-editorial-text">
-          <ShieldCheckIcon className="w-3.5 h-3.5 text-emerald-500" />
-          <span>Web Audio API • Zero Server Cost • Real-Time Stream Capture</span>
-        </div>
-        <h1 className="text-3xl sm:text-4xl font-bold font-sans tracking-tight text-editorial-text">
+        <h1 className="text-2xl sm:text-4xl font-bold font-sans tracking-tight text-editorial-text">
           Browser Video-to-Audio Extractor
         </h1>
-        <p className="font-serif text-editorial-muted text-base sm:text-lg leading-relaxed max-w-3xl">
+        <p className="font-serif text-editorial-muted text-sm sm:text-lg leading-relaxed max-w-3xl">
           Rip and isolate audio soundtracks from video files locally using browser Web Audio API stream capture. No file data is ever transmitted across the internet.
         </p>
       </div>

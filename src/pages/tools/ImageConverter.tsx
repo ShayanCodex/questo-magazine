@@ -3,7 +3,6 @@ import {
   PhotoIcon,
   ArrowDownTrayIcon,
   ArrowPathIcon,
-  ShieldCheckIcon,
   SparklesIcon,
   CheckCircleIcon,
   DocumentDuplicateIcon,
@@ -201,14 +200,10 @@ export function ImageConverter() {
 
       {/* Header */}
       <div className="space-y-3 border-b border-editorial-border pb-6">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono uppercase bg-editorial-surface border border-editorial-border text-editorial-text">
-          <ShieldCheckIcon className="w-3.5 h-3.5 text-emerald-500" />
-          <span>100% Client-Side Web API • Zero Server Cost • Complete Privacy</span>
-        </div>
-        <h1 className="text-3xl sm:text-4xl font-bold font-sans tracking-tight text-editorial-text">
+        <h1 className="text-2xl sm:text-4xl font-bold font-sans tracking-tight text-editorial-text">
           Image Converter &amp; Optimization Engine
         </h1>
-        <p className="font-serif text-editorial-muted text-base sm:text-lg leading-relaxed max-w-3xl">
+        <p className="font-serif text-editorial-muted text-sm sm:text-lg leading-relaxed max-w-3xl">
           Instantly transform, compress, and resize high-resolution images in your browser using the HTML5 Canvas and Blob API. No files are ever sent to an external server.
         </p>
       </div>

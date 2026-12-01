@@ -1,6 +1,5 @@
 import { useState, useMemo } from 'react';
 import {
-  ShieldCheckIcon,
   BeakerIcon,
 } from '@heroicons/react/24/outline';
 import { Seo } from '../../components/Seo';
@@ -102,14 +101,10 @@ export function HealthCalculator() {
 
       {/* Header */}
       <div className="space-y-3 border-b border-editorial-border pb-6">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono uppercase bg-editorial-surface border border-editorial-border text-editorial-text">
-          <ShieldCheckIcon className="w-3.5 h-3.5 text-emerald-500" />
-          <span>Mifflin-St Jeor Clinical Formulation • 100% Private Health Computation</span>
-        </div>
-        <h1 className="text-3xl sm:text-4xl font-bold font-sans tracking-tight text-editorial-text">
+        <h1 className="text-2xl sm:text-4xl font-bold font-sans tracking-tight text-editorial-text">
           Metabolic &amp; Health Architecture Calculator
         </h1>
-        <p className="font-serif text-editorial-muted text-base sm:text-lg leading-relaxed max-w-3xl">
+        <p className="font-serif text-editorial-muted text-sm sm:text-lg leading-relaxed max-w-3xl">
           Evaluate body composition indices, daily caloric burn thresholds, and precision macro-nutrient allocations without transmitting sensitive biometric data.
         </p>
       </div>
@@ -197,7 +192,7 @@ export function HealthCalculator() {
                   key={g}
                   type="button"
                   onClick={() => setGoal(g)}
-                  className={`py-1.5 px-2 text-xs font-sans uppercase rounded-lg border transition-all cursor-pointer ${
+                  className={`py-2 px-1.5 sm:px-2 text-[11px] sm:text-xs font-sans uppercase rounded-lg border transition-all cursor-pointer whitespace-nowrap truncate ${
                     goal === g
                       ? 'bg-editorial-text text-editorial-bg border-editorial-text font-bold'
                       : 'bg-editorial-bg text-editorial-text border-editorial-border hover:border-editorial-text'
@@ -211,73 +206,94 @@ export function HealthCalculator() {
         </div>
 
         {/* Results Panel */}
-        <div className="lg:col-span-7 space-y-6">
-          <div className="grid grid-cols-3 gap-3">
+        <div className="lg:col-span-7 space-y-6 min-w-0">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
             {/* BMI Card */}
-            <div className="p-4 bg-editorial-surface border border-editorial-border rounded-xl">
-              <span className="text-[10px] font-mono text-editorial-muted uppercase block">Body Mass Index</span>
-              <div className="text-xl sm:text-2xl font-mono font-bold text-editorial-text mt-1">
-                {metrics.bmi}
+            <div className="p-3.5 sm:p-4 bg-editorial-surface border border-editorial-border rounded-xl flex items-center justify-between sm:block gap-2 min-w-0">
+              <div>
+                <span className="text-[10px] font-mono text-editorial-muted uppercase block">Body Mass Index</span>
+                <span className={`text-xs font-semibold sm:hidden ${metrics.bmiColor}`}>{metrics.bmiCategory}</span>
               </div>
-              <span className={`text-xs font-semibold ${metrics.bmiColor}`}>{metrics.bmiCategory}</span>
+              <div className="text-end sm:text-start">
+                <div className="text-xl sm:text-2xl font-mono font-bold text-editorial-text sm:mt-1 tabular-nums">
+                  {metrics.bmi}
+                </div>
+                <span className={`hidden sm:inline text-xs font-semibold ${metrics.bmiColor}`}>{metrics.bmiCategory}</span>
+              </div>
             </div>
 
             {/* BMR Card */}
-            <div className="p-4 bg-editorial-surface border border-editorial-border rounded-xl">
-              <span className="text-[10px] font-mono text-editorial-muted uppercase block">Basal BMR</span>
-              <div className="text-xl sm:text-2xl font-mono font-bold text-editorial-text mt-1">
-                {metrics.bmr}
+            <div className="p-3.5 sm:p-4 bg-editorial-surface border border-editorial-border rounded-xl flex items-center justify-between sm:block gap-2 min-w-0">
+              <div>
+                <span className="text-[10px] font-mono text-editorial-muted uppercase block">Basal BMR</span>
+                <span className="text-[10px] font-mono text-editorial-muted sm:hidden">kcal / day resting</span>
               </div>
-              <span className="text-[10px] font-mono text-editorial-muted">kcal / day resting</span>
+              <div className="text-end sm:text-start">
+                <div className="text-xl sm:text-2xl font-mono font-bold text-editorial-text sm:mt-1 tabular-nums">
+                  {metrics.bmr}
+                </div>
+                <span className="hidden sm:inline text-[10px] font-mono text-editorial-muted">kcal / day resting</span>
+              </div>
             </div>
 
             {/* Target Cals */}
-            <div className="p-4 bg-editorial-surface border border-editorial-border rounded-xl">
-              <span className="text-[10px] font-mono text-editorial-muted uppercase block">Daily Target</span>
-              <div className="text-xl sm:text-2xl font-mono font-bold text-emerald-500 mt-1">
-                {metrics.targetCalories}
+            <div className="p-3.5 sm:p-4 bg-editorial-surface border border-editorial-border rounded-xl flex items-center justify-between sm:block gap-2 min-w-0">
+              <div>
+                <span className="text-[10px] font-mono text-editorial-muted uppercase block">Daily Target</span>
+                <span className="text-[10px] font-mono text-editorial-muted sm:hidden">kcal / day total</span>
               </div>
-              <span className="text-[10px] font-mono text-editorial-muted">kcal / day total</span>
+              <div className="text-end sm:text-start">
+                <div className="text-xl sm:text-2xl font-mono font-bold text-emerald-500 sm:mt-1 tabular-nums">
+                  {metrics.targetCalories}
+                </div>
+                <span className="hidden sm:inline text-[10px] font-mono text-editorial-muted">kcal / day total</span>
+              </div>
             </div>
           </div>
 
           {/* Macro Breakdown */}
-          <div className="bg-editorial-surface border border-editorial-border rounded-xl p-6 space-y-4">
+          <div className="bg-editorial-surface border border-editorial-border rounded-xl p-5 sm:p-6 space-y-4">
             <span className="text-xs font-sans uppercase font-semibold text-editorial-text tracking-wider block">
               Precision Macro-Nutrient Split
             </span>
 
-            <div className="grid grid-cols-3 gap-4 text-center">
-              <div className="p-3 bg-editorial-bg border border-editorial-border rounded-lg">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4 sm:text-center">
+              <div className="p-3 bg-editorial-bg border border-editorial-border rounded-lg flex items-center justify-between sm:block gap-2">
                 <span className="text-[10px] font-mono uppercase text-editorial-muted block">Protein</span>
-                <span className="text-lg font-mono font-bold text-editorial-text">{metrics.proteinGrams}g</span>
-                <span className="text-[10px] font-mono text-editorial-muted block mt-0.5">
-                  {metrics.proteinGrams * 4} kcal
-                </span>
+                <div className="flex items-baseline gap-2 sm:block">
+                  <span className="text-base sm:text-lg font-mono font-bold text-editorial-text tabular-nums">{metrics.proteinGrams}g</span>
+                  <span className="text-[10px] font-mono text-editorial-muted sm:block sm:mt-0.5 tabular-nums">
+                    {metrics.proteinGrams * 4} kcal
+                  </span>
+                </div>
               </div>
-              <div className="p-3 bg-editorial-bg border border-editorial-border rounded-lg">
+              <div className="p-3 bg-editorial-bg border border-editorial-border rounded-lg flex items-center justify-between sm:block gap-2">
                 <span className="text-[10px] font-mono uppercase text-editorial-muted block">Carbohydrates</span>
-                <span className="text-lg font-mono font-bold text-editorial-text">{metrics.carbGrams}g</span>
-                <span className="text-[10px] font-mono text-editorial-muted block mt-0.5">
-                  {metrics.carbGrams * 4} kcal
-                </span>
+                <div className="flex items-baseline gap-2 sm:block">
+                  <span className="text-base sm:text-lg font-mono font-bold text-editorial-text tabular-nums">{metrics.carbGrams}g</span>
+                  <span className="text-[10px] font-mono text-editorial-muted sm:block sm:mt-0.5 tabular-nums">
+                    {metrics.carbGrams * 4} kcal
+                  </span>
+                </div>
               </div>
-              <div className="p-3 bg-editorial-bg border border-editorial-border rounded-lg">
+              <div className="p-3 bg-editorial-bg border border-editorial-border rounded-lg flex items-center justify-between sm:block gap-2">
                 <span className="text-[10px] font-mono uppercase text-editorial-muted block">Healthy Fats</span>
-                <span className="text-lg font-mono font-bold text-editorial-text">{metrics.fatGrams}g</span>
-                <span className="text-[10px] font-mono text-editorial-muted block mt-0.5">
-                  {metrics.fatGrams * 9} kcal
-                </span>
+                <div className="flex items-baseline gap-2 sm:block">
+                  <span className="text-base sm:text-lg font-mono font-bold text-editorial-text tabular-nums">{metrics.fatGrams}g</span>
+                  <span className="text-[10px] font-mono text-editorial-muted sm:block sm:mt-0.5 tabular-nums">
+                    {metrics.fatGrams * 9} kcal
+                  </span>
+                </div>
               </div>
             </div>
 
             {/* Hydration Metric */}
-            <div className="pt-2 border-t border-editorial-border flex items-center justify-between text-xs font-mono">
+            <div className="pt-2 border-t border-editorial-border flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs font-mono">
               <span className="text-editorial-muted flex items-center gap-1.5">
-                <BeakerIcon className="w-4 h-4 text-blue-500" />
-                Minimum Recommended Water Intake
+                <BeakerIcon className="w-4 h-4 text-blue-500 shrink-0" />
+                <span>Minimum Recommended Water Intake</span>
               </span>
-              <span className="font-bold text-editorial-text">{metrics.waterLiters} Liters / Day</span>
+              <span className="font-bold text-editorial-text tabular-nums">{metrics.waterLiters} Liters / Day</span>
             </div>
           </div>
         </div>

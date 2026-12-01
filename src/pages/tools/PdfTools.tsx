@@ -1,7 +1,6 @@
 import { useState, useRef } from 'react';
 import {
   DocumentTextIcon,
-  ShieldCheckIcon,
   PrinterIcon,
   CheckCircleIcon,
 } from '@heroicons/react/24/outline';
@@ -174,39 +173,39 @@ export function PdfTools() {
 
       {/* Header */}
       <div className="space-y-3 border-b border-editorial-border pb-6">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono uppercase bg-editorial-surface border border-editorial-border text-editorial-text">
-          <ShieldCheckIcon className="w-3.5 h-3.5 text-emerald-500" />
-          <span>Zero Server Upload • CSS Paged Media • Pure Client Execution</span>
-        </div>
-        <h1 className="text-3xl sm:text-4xl font-bold font-sans tracking-tight text-editorial-text">
+        <h1 className="text-2xl sm:text-4xl font-bold font-sans tracking-tight text-editorial-text">
           Client-Side PDF Document Suite
         </h1>
-        <p className="font-serif text-editorial-muted text-base sm:text-lg leading-relaxed max-w-3xl">
+        <p className="font-serif text-editorial-muted text-sm sm:text-lg leading-relaxed max-w-3xl">
           Format, inspect, and generate publication-grade PDF documents directly in the browser with precision typography and zero remote server processing.
         </p>
       </div>
 
       {/* Tab Selector */}
-      <div className="flex border-b border-editorial-border gap-6 text-xs uppercase tracking-wider font-semibold font-sans">
+      <div className="grid grid-cols-2 sm:flex border-b border-editorial-border sm:gap-6 text-[11px] sm:text-xs uppercase tracking-wider font-semibold font-sans">
         <button
+          type="button"
           onClick={() => setActiveTab('create')}
-          className={`pb-3 transition-colors cursor-pointer border-b-2 -mb-px ${
+          className={`pb-3 transition-colors cursor-pointer border-b-2 -mb-px text-center sm:text-start whitespace-nowrap truncate px-1 sm:px-0 ${
             activeTab === 'create'
               ? 'border-editorial-text text-editorial-text'
               : 'border-transparent text-editorial-muted hover:text-editorial-text'
           }`}
         >
-          PDF Document Creator &amp; Print Engine
+          <span className="sm:hidden">PDF Creator</span>
+          <span className="hidden sm:inline">PDF Document Creator &amp; Print Engine</span>
         </button>
         <button
+          type="button"
           onClick={() => setActiveTab('inspect')}
-          className={`pb-3 transition-colors cursor-pointer border-b-2 -mb-px ${
+          className={`pb-3 transition-colors cursor-pointer border-b-2 -mb-px text-center sm:text-start whitespace-nowrap truncate px-1 sm:px-0 ${
             activeTab === 'inspect'
               ? 'border-editorial-text text-editorial-text'
               : 'border-transparent text-editorial-muted hover:text-editorial-text'
           }`}
         >
-          PDF File Inspector &amp; Metadata Reader
+          <span className="sm:hidden">PDF Inspector</span>
+          <span className="hidden sm:inline">PDF File Inspector &amp; Metadata Reader</span>
         </button>
       </div>
 

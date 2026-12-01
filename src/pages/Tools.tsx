@@ -138,12 +138,6 @@ export function Tools() {
 
       {/* Hero Section */}
       <div className="space-y-4 border-b border-editorial-border pb-8">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono uppercase bg-editorial-surface border border-editorial-border text-editorial-text">
-          <CpuChipIcon className="w-3.5 h-3.5 text-emerald-500" />
-          <span>
-            {isUr ? 'صفر سرور لاگت • 100% براؤزر عملدرآمد • مکمل رازداری' : isAr ? 'بدون تكلفة خوادم • تنفيذ 100% في المتصفح • خصوصية تامة' : 'Zero Server Cost • 100% Browser Execution • Absolute Privacy'}
-          </span>
-        </div>
         <h1 className="text-3xl sm:text-5xl font-bold font-sans tracking-tight text-editorial-text">
           {isUr ? 'انٹرایکٹو یوٹیلیٹی سویٹ' : isAr ? 'حزمة الأدوات التفاعلية' : 'Interactive Utility Suite'}
         </h1>

@@ -227,15 +227,15 @@ export function EditorialDispatch() {
   };
 
   return (
-    <section className="relative left-1/2 right-1/2 -mx-[50vw] w-screen overflow-hidden bg-black text-white mt-16 sm:mt-24 -mb-6 sm:-mb-10">
+    <section className="w-full rounded-2xl border border-neutral-800 overflow-hidden bg-black text-white mt-16 sm:mt-24">
       {/* 1. Upper Section: Full-Width 20-Tile Visual Collage Grid */}
       <div className="border-t border-neutral-800 bg-black">
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 w-full">
+        <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-7 xl:grid-cols-10 w-full">
           {NICHE_COLLAGE.map((item) => (
             <Link
               key={item.niche}
               to={localePath(item.href)}
-              className="group relative aspect-[4/3] sm:aspect-[16/11] overflow-hidden border-b border-r border-neutral-800/80 bg-neutral-900 select-none cursor-pointer block"
+              className="group relative aspect-[4/3] sm:aspect-[16/10] overflow-hidden border-b border-r border-neutral-800/80 bg-neutral-900 select-none cursor-pointer block"
             >
               {/* Vibrant Full-Color High-Res Photography */}
               <img
@@ -257,8 +257,8 @@ export function EditorialDispatch() {
               <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/45 to-transparent opacity-90 group-hover:opacity-80 transition-opacity duration-300 pointer-events-none" />
 
               {/* Clean Responsive Card Typography */}
-              <div className="absolute bottom-0 inset-x-0 p-2.5 sm:p-3.5 z-10 space-y-0.5">
-                <h3 className="font-display font-bold text-xs sm:text-[13px] text-white tracking-tight leading-snug group-hover:text-white transition-colors line-clamp-2">
+              <div className="absolute bottom-0 inset-x-0 p-1.5 sm:p-2 z-10 space-y-0.5">
+                <h3 className="font-display font-bold text-[10px] sm:text-xs text-white tracking-tight leading-tight group-hover:text-white transition-colors truncate">
                   {item.niche}
                 </h3>
                 <p className="font-serif text-[11px] text-neutral-300 leading-snug line-clamp-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300 hidden md:block">
