@@ -270,10 +270,11 @@ export function getVerifiedArchiveIdentifier(slug: string, rawIdentifier?: strin
 const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 
 export function generateCompleteChapters(ebook: EBook): CompleteChapter[] {
-  const themeA = ebook.keyThemes[0] || 'Foundational Principles';
-  const themeB = ebook.keyThemes[1] || 'Dialectical Reasoning';
-  const themeC = ebook.keyThemes[2] || 'Civic Harmony';
-  const themeD = ebook.keyThemes[3] || 'Empirical Truth';
+  const themes = Array.isArray(ebook?.keyThemes) ? ebook.keyThemes : [];
+  const themeA = themes[0] || 'Foundational Principles';
+  const themeB = themes[1] || 'Dialectical Reasoning';
+  const themeC = themes[2] || 'Civic Harmony';
+  const themeD = themes[3] || 'Empirical Truth';
 
   const chapterArchetypes = [
     {
