@@ -409,25 +409,20 @@ export function EBooks() {
             )}
 
             {!hubLoading && hubTab === 'clinical' && clinicalInfo && (
-              <div className="space-y-4">
-                <div>
-                  <span className="text-xs font-sans uppercase tracking-widest text-emerald-500 font-semibold">
-                    FDA Drug Labeling Reference
-                  </span>
-                  <h3 className="font-display font-bold text-xl sm:text-2xl text-editorial-text">
-                    Pharmacological Monograph: {clinicalInfo.genericName.toUpperCase()}
-                  </h3>
-                </div>
-                <div className="p-4 rounded-lg bg-editorial-surface-subtle border border-editorial-border/60 space-y-3">
+              <div className="space-y-4 min-w-0">
+                <h3 className="font-display font-bold text-lg sm:text-2xl text-editorial-text leading-snug break-words">
+                  Pharmacological Monograph: {clinicalInfo.genericName.toUpperCase()}
+                </h3>
+                <div className="p-3.5 sm:p-4 rounded-lg bg-editorial-surface-subtle border border-editorial-border/60 space-y-3">
                   <div>
                     <strong className="text-xs font-sans font-semibold text-editorial-text block">
-                      Mechanism of Action & Clinical Indications:
+                      Mechanism of Action &amp; Clinical Indications:
                     </strong>
-                    <p className="font-serif text-xs sm:text-sm text-editorial-muted leading-relaxed mt-1">
+                    <p className="font-serif text-xs sm:text-sm text-editorial-muted leading-relaxed mt-1 break-words">
                       {clinicalInfo.mechanismOfAction || clinicalInfo.indications}
                     </p>
                   </div>
-                  <div className="p-3 rounded bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs font-sans">
+                  <div className="p-3 rounded-lg bg-editorial-bg border border-editorial-border text-editorial-muted text-xs font-sans leading-relaxed">
                     {clinicalInfo.disclaimer}
                   </div>
                 </div>
