@@ -134,7 +134,7 @@ async function run() {
   console.log(`Verified active photo pool: ${verifiedPool.length} (Need: ${slotsToReplace.length})`);
 
   // Assign unique photo to each duplicate slot
-  const usedNow = new Set([...imageUsage.keys()]);
+  const usedNow = new Set(imageUsage.keys());
   let assignedCount = 0;
 
   // Group replacements by file so we can update each file cleanly

@@ -1,5 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "ignorePatterns": ["dist/**", "node_modules/**", ".github/**", ".wrangler/**"],
   "plugins": ["react", "typescript"],
   "rules": {
     "no-console": "off"

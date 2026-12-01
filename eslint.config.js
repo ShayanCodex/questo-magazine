@@ -6,7 +6,7 @@ import oxlint from 'eslint-plugin-oxlint';
 
 export default tseslint.config(
   {
-    ignores: ['dist/**', 'node_modules/**', '.github/**']
+    ignores: ['dist/**', 'node_modules/**', '.github/**', '.wrangler/**']
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

@@ -150,7 +150,7 @@ async function run() {
     }
   }
 
-  const dups = [...coverCounts.entries()].filter(([_, count]) => count > 1);
+  const dups = [...coverCounts.entries()].filter(([, count]) => count > 1);
   const stillEmpty = ebooks.filter((b) => !b.coverUrl || b.coverUrl.trim().length === 0);
 
   console.log('════════════════════════════════════════════════════════');

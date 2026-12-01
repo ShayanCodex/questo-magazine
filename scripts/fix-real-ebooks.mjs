@@ -416,7 +416,7 @@ async function main() {
   console.log('🎨 Populating covers from curated OpenLibrary map...');
   let curatedHits = 0;
 
-  for (const [title, book] of seenEbooks) {
+  for (const [, book] of seenEbooks) {
     if (book.coverUrl && book.coverUrl !== '') continue;
 
     // Try curated lookup by slug
@@ -428,7 +428,7 @@ async function main() {
   }
 
   // Also populate cards
-  for (const [title, card] of seenCards) {
+  for (const [, card] of seenCards) {
     if (card.coverUrl && card.coverUrl !== '') continue;
     const ref = CURATED_COVERS[card.slug];
     if (ref) {

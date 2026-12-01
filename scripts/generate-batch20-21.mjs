@@ -797,7 +797,7 @@ const newArticles = [
       },
       {
         type: 'p',
-        text: 'In traditional finance, borrowing \$50 million requires posting substantial collateral, undergoing weeks of credit underwriting, and signing legal contracts. In decentralized finance, a flash loan allows anyone to borrow \$100 million instantly with zero upfront collateral—under the ironclad condition that the principal plus a small fee (typically 0.09%) is returned within the very same atomic transaction.'
+        text: 'In traditional finance, borrowing $50 million requires posting substantial collateral, undergoing weeks of credit underwriting, and signing legal contracts. In decentralized finance, a flash loan allows anyone to borrow $100 million instantly with zero upfront collateral—under the ironclad condition that the principal plus a small fee (typically 0.09%) is returned within the very same atomic transaction.'
       },
       {
         type: 'h2',

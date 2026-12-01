@@ -146,7 +146,7 @@ for (const b of ebooks) {
   }
 }
 
-const finalDuplicates = [...finalCoverCounts.entries()].filter(([_, count]) => count > 1);
+const finalDuplicates = [...finalCoverCounts.entries()].filter(([, count]) => count > 1);
 
 console.log('════════════════════════════════════════════════════════');
 console.log('✅ E-BOOK COVER RECONCILIATION COMPLETED');

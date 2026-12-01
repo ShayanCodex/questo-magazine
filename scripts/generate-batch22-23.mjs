@@ -347,7 +347,7 @@ const newArticles = [
       },
       {
         type: 'p',
-        text: 'Wild Italian white truffles (Tuber magnatum pico) command prices upwards of \$4,000 per kilogram. Unlike above-ground mushrooms that disperse spores via air currents, truffles fruit completely underground in mycorrhizal symbiosis with oak and hazelnut roots. To reproduce, they emit an intoxicating, volatile chemical beacon that compels subterranean mammals to excavate and consume them.'
+        text: 'Wild Italian white truffles (Tuber magnatum pico) command prices upwards of $4,000 per kilogram. Unlike above-ground mushrooms that disperse spores via air currents, truffles fruit completely underground in mycorrhizal symbiosis with oak and hazelnut roots. To reproduce, they emit an intoxicating, volatile chemical beacon that compels subterranean mammals to excavate and consume them.'
       },
       {
         type: 'h2',

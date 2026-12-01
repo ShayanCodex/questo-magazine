@@ -10,12 +10,12 @@ const transDir = path.join(rootDir, 'content', 'translations');
 
 function cleanSpartanText(text) {
   return String(text || '')
-    .replace(/\[[^\]]*[\u0250-\u02AF\u02B0-\u02FF\u0300-\u036Fˈˌːˀ]+[^\]]*\]/g, '')
+    .replace(/\[[^\]]*(?:[\u0250-\u02AF\u02B0-\u02FFˈˌːˀ]|\p{M})+[^\]]*\]/gu, '')
     .replace(/\/[^/\n]*[\u0250-\u02AFˈˌːˀ]+[^/\n]*\//g, '')
     .replace(/[\u0250-\u02AFˈˌːˀ]/g, '')
     .replace(/\[\d+\]/g, '')
     .replace(/\(\s*(?:[^()]*?(?:US also|UK also|pronounced|listen|locally also|literally|IPA)[^()]*?)\)/gi, '')
-    .replace(/\([\s,;:/\-]*\)/g, '')
+    .replace(/\([\s,;:/-]*\)/g, '')
     .replace(/\(\s*[,;:]+\s*/g, '(')
     .replace(/\s*[,;:]+\s*\)/g, ')')
     .replace(/\(\s*\)/g, '')

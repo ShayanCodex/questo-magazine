@@ -20,31 +20,32 @@ import { CategoryDetail } from './pages/CategoryDetail';
 import { Article } from './pages/Article';
 import { NotFound } from './pages/NotFound';
 
-const Author = lazy(() => import('./pages/Author').then((m) => ({ default: m.Author })));
-const Tag = lazy(() => import('./pages/Tag').then((m) => ({ default: m.Tag })));
-const About = lazy(() => import('./pages/About').then((m) => ({ default: m.About })));
-const Contact = lazy(() => import('./pages/Contact').then((m) => ({ default: m.Contact })));
-const Terms = lazy(() => import('./pages/Terms').then((m) => ({ default: m.Terms })));
-const Privacy = lazy(() => import('./pages/Privacy').then((m) => ({ default: m.Privacy })));
-const EditorialPolicy = lazy(() => import('./pages/EditorialPolicy').then((m) => ({ default: m.EditorialPolicy })));
-const Disclaimer = lazy(() => import('./pages/Disclaimer').then((m) => ({ default: m.Disclaimer })));
-
-const Markets = lazy(() => import('./pages/Markets').then((m) => ({ default: m.Markets })));
-const MarketDetail = lazy(() => import('./pages/MarketDetail').then((m) => ({ default: m.MarketDetail })));
-const MarketScreener = lazy(() => import('./pages/MarketScreener').then((m) => ({ default: m.MarketScreener })));
-const MarketHeatmap = lazy(() => import('./pages/MarketHeatmap').then((m) => ({ default: m.MarketHeatmap })));
-const MarketTerminal = lazy(() => import('./pages/MarketTerminal').then((m) => ({ default: m.MarketTerminal })));
-const Tools = lazy(() => import('./pages/Tools').then((m) => ({ default: m.Tools })));
-const ImageConverter = lazy(() => import('./pages/tools/ImageConverter').then((m) => ({ default: m.ImageConverter })));
-const VideoToAudioExtractor = lazy(() => import('./pages/tools/VideoToAudioExtractor').then((m) => ({ default: m.VideoToAudioExtractor })));
-const PdfTools = lazy(() => import('./pages/tools/PdfTools').then((m) => ({ default: m.PdfTools })));
-const FinancialCalculator = lazy(() => import('./pages/tools/FinancialCalculator').then((m) => ({ default: m.FinancialCalculator })));
-const HealthCalculator = lazy(() => import('./pages/tools/HealthCalculator').then((m) => ({ default: m.HealthCalculator })));
+import {
+  Author,
+  Tag,
+  About,
+  Contact,
+  Terms,
+  Privacy,
+  EditorialPolicy,
+  Disclaimer,
+  Markets,
+  MarketDetail,
+  MarketScreener,
+  MarketHeatmap,
+  MarketTerminal,
+  Tools,
+  ImageConverter,
+  VideoToAudioExtractor,
+  PdfTools,
+  FinancialCalculator,
+  HealthCalculator,
+  EBooks,
+  EBookDetail,
+} from './route-pages';
 const AdminDashboard = import.meta.env.DEV
   ? lazy(() => import('./pages/AdminDashboard').then((m) => ({ default: m.AdminDashboard })))
   : null;
-const EBooks = lazy(() => import('./pages/EBooks').then((m) => ({ default: m.EBooks })));
-const EBookDetail = lazy(() => import('./pages/EBookDetail').then((m) => ({ default: m.EBookDetail })));
 
 function withSuspense(Component: ComponentType) {
   return (
