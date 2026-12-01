@@ -12,7 +12,13 @@ import { getArticleCategory, getCategoryById } from './lib/categories';
 import { getAuthorBySlug } from './data/authors';
 import { LanguageRoot } from './components/LanguageRoot';
 import { RouteErrorBoundary } from './components/RouteErrorBoundary';
-import { PageWidgetSkeleton } from './components/WidgetSkeleton';
+import {
+  PageWidgetSkeleton,
+  ArticleSkeleton,
+  ListGridSkeleton,
+  SimplePageSkeleton,
+  EBookDetailSkeleton,
+} from './components/WidgetSkeleton';
 import { Home } from './pages/Home';
 import {
   Articles,
@@ -46,9 +52,9 @@ const AdminDashboard = import.meta.env.DEV
   ? lazy(() => import('./pages/AdminDashboard').then((m) => ({ default: m.AdminDashboard })))
   : null;
 
-function withSuspense(Component: ComponentType) {
+function withSuspense(Component: ComponentType, fallback = <PageWidgetSkeleton />) {
   return (
-    <Suspense fallback={<PageWidgetSkeleton />}>
+    <Suspense fallback={fallback}>
       <Component />
     </Suspense>
   );
@@ -82,7 +88,7 @@ function createLanguageSubtree(lang: typeof defaultLangObj): RouteRecord {
       },
       {
         path: 'articles',
-        element: withSuspense(Articles),
+        element: withSuspense(Articles, <ListGridSkeleton />),
         loader: async ({ request }) => {
           const url = new URL(request.url);
           const articles = await loadRecentArticleCards(lang.code);
@@ -91,11 +97,11 @@ function createLanguageSubtree(lang: typeof defaultLangObj): RouteRecord {
       },
       {
         path: 'ebooks',
-        element: withSuspense(EBooks),
+        element: withSuspense(EBooks, <ListGridSkeleton />),
       },
       {
         path: 'ebooks/:slug',
-        element: withSuspense(EBookDetail),
+        element: withSuspense(EBookDetail, <EBookDetailSkeleton />),
       },
       {
         path: 'markets',
@@ -119,7 +125,7 @@ function createLanguageSubtree(lang: typeof defaultLangObj): RouteRecord {
       },
       {
         path: 'tools',
-        element: withSuspense(Tools),
+        element: withSuspense(Tools, <ListGridSkeleton />),
       },
       {
         path: 'tools/image-converter',
@@ -143,7 +149,7 @@ function createLanguageSubtree(lang: typeof defaultLangObj): RouteRecord {
       },
       {
         path: 'categories',
-        element: withSuspense(Categories),
+        element: withSuspense(Categories, <ListGridSkeleton />),
         loader: async ({ request }) => {
           const url = new URL(request.url);
           const articles = await loadRecentArticleCards(lang.code);
@@ -152,7 +158,7 @@ function createLanguageSubtree(lang: typeof defaultLangObj): RouteRecord {
       },
       {
         path: 'categories/:slug',
-        element: withSuspense(CategoryDetail),
+        element: withSuspense(CategoryDetail, <ListGridSkeleton />),
         loader: async ({ params, request }) => {
           const slug = params.slug;
           if (!slug) {
@@ -173,7 +179,7 @@ function createLanguageSubtree(lang: typeof defaultLangObj): RouteRecord {
             pathname: url.pathname,
           };
         },
-        errorElement: withSuspense(NotFound),
+        errorElement: withSuspense(NotFound, <SimplePageSkeleton />),
       },
       {
         path: 'authors/:slug',
@@ -199,7 +205,7 @@ function createLanguageSubtree(lang: typeof defaultLangObj): RouteRecord {
             pathname: url.pathname,
           };
         },
-        errorElement: withSuspense(NotFound),
+        errorElement: withSuspense(NotFound, <SimplePageSkeleton />),
       },
       {
         path: 'about',
@@ -215,7 +221,7 @@ function createLanguageSubtree(lang: typeof defaultLangObj): RouteRecord {
       },
       {
         path: 'articles/:slug',
-        element: withSuspense(Article),
+        element: withSuspense(Article, <ArticleSkeleton />),
         loader: async ({ params, request }) => {
           const slug = params.slug;
           if (!slug) {
@@ -258,7 +264,7 @@ function createLanguageSubtree(lang: typeof defaultLangObj): RouteRecord {
             pathname: url.pathname,
           };
         },
-        errorElement: withSuspense(NotFound),
+        errorElement: withSuspense(NotFound, <SimplePageSkeleton />),
       },
       {
         path: 'tags/:tag',
@@ -277,7 +283,7 @@ function createLanguageSubtree(lang: typeof defaultLangObj): RouteRecord {
             pathname: url.pathname,
           };
         },
-        errorElement: withSuspense(NotFound),
+        errorElement: withSuspense(NotFound, <SimplePageSkeleton />),
       },
       {
         path: 'privacy',
@@ -301,7 +307,7 @@ function createLanguageSubtree(lang: typeof defaultLangObj): RouteRecord {
         : []),
       {
         path: '*',
-        element: withSuspense(NotFound),
+        element: withSuspense(NotFound, <SimplePageSkeleton />),
       },
     ],
   };
@@ -315,7 +321,7 @@ export const routes: RouteRecord[] = [
     children: [
       {
         path: '*',
-        element: withSuspense(NotFound),
+        element: withSuspense(NotFound, <SimplePageSkeleton />),
       },
     ],
   },
