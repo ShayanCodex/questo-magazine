@@ -4,7 +4,6 @@ import {
   MagnifyingGlassIcon,
   ShieldCheckIcon,
   ArrowRightIcon,
-  SparklesIcon,
   AcademicCapIcon,
   BeakerIcon,
   FilmIcon,
@@ -291,10 +290,6 @@ export function EBooks() {
         {/* Live Academic & Public Knowledge Hubs Section */}
         <section className="pt-10 sm:pt-12 border-t border-editorial-border space-y-6 sm:space-y-8 min-w-0">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-sans font-semibold uppercase tracking-widest text-editorial-muted">
-              <SparklesIcon className="h-3.5 w-3.5 text-editorial-text shrink-0" />
-              <span>Free Public APIs • Dynamic Edge Telemetry</span>
-            </div>
             <h2 className="font-display font-bold text-xl sm:text-3xl uppercase tracking-tight text-editorial-text">
               Real-Time Academic & Cultural Knowledge Hubs
             </h2>
