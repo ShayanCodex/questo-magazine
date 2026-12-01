@@ -64,10 +64,16 @@ export function BookCard({ book, detailUrl, onReadOnline, priority = false }: Bo
         <div className="space-y-1">
           {/* Metadata Row */}
           <div className="flex items-center justify-between gap-2 text-[10px] font-sans min-w-0">
-            <span className="px-2 py-0.5 rounded-full bg-editorial-surface-subtle border border-editorial-border font-semibold uppercase tracking-wider text-editorial-muted truncate max-w-[145px] sm:max-w-none">
+            <span
+              className="px-2 py-0.5 rounded-full bg-editorial-surface-subtle border border-editorial-border font-semibold uppercase tracking-wider text-editorial-muted truncate min-w-0"
+              title={book.subdiscipline || book.category}
+            >
               {book.subdiscipline || book.category}
             </span>
-            <span className="text-editorial-muted shrink-0">
+            <span
+              className="text-editorial-muted truncate max-w-[76px] sm:max-w-[110px] shrink-0 text-end"
+              title={String(book.year)}
+            >
               {book.year}
             </span>
           </div>
