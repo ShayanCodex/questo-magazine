@@ -14,6 +14,7 @@ import { Seo } from '../components/Seo';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { PdfReaderModal } from '../components/PdfReaderModal';
 import { BookCard } from '../components/BookCard';
+import { BookSpreadShowcase } from '../components/BookSpreadShowcase';
 import { Pagination } from '../components/Pagination';
 import { AdSlot } from '../components/ads/AdSlot';
 import { cn } from '../lib/utils';
@@ -190,6 +191,9 @@ export function EBooks() {
               </span>
             </div>
           </div>
+
+          {/* Interactive 2-Page Book Spread Showcase */}
+          <BookSpreadShowcase ebooks={ebooksList} />
 
           {/* Search Bar & Category Filter Carousel */}
           <div className="space-y-4 pt-2">
