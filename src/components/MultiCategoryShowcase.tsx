@@ -164,21 +164,21 @@ export function MultiCategoryShowcase({ articles }: MultiCategoryShowcaseProps) 
               >
                 <div className="space-y-4">
                   {/* Pillar Column Header */}
-                  <div className="flex items-center justify-between pb-3 border-b border-editorial-border">
-                    <div className="flex items-center gap-2">
-                      <div className="p-1.5 rounded-lg bg-editorial-surface-subtle border border-editorial-border text-editorial-text">
+                  <div className="flex items-center justify-between gap-2 pb-3 border-b border-editorial-border min-w-0">
+                    <div className="flex items-center gap-2 min-w-0 flex-1">
+                      <div className="p-1.5 rounded-lg bg-editorial-surface-subtle border border-editorial-border text-editorial-text shrink-0">
                         <Icon className="h-4 w-4 text-accent" />
                       </div>
-                      <h3 className="font-display font-bold text-base text-editorial-text uppercase tracking-tight">
+                      <h3 className="font-display font-bold text-sm sm:text-base text-editorial-text uppercase tracking-tight truncate">
                         {getCategoryName(pillar.id, language.code)}
                       </h3>
                     </div>
                     <Link
                       to={localePath(`/categories/${pillar.id}`)}
-                      className="text-[11px] font-semibold uppercase tracking-wider text-accent hover:underline flex items-center gap-1"
+                      className="text-[11px] font-semibold uppercase tracking-wider text-accent hover:underline flex items-center gap-1 whitespace-nowrap shrink-0"
                     >
                       <span>{pillarArticles.length}</span>
-                      <ArrowRightIcon className="h-3 w-3 rtl:rotate-180" />
+                      <ArrowRightIcon className="h-3 w-3 shrink-0 rtl:rotate-180" />
                     </Link>
                   </div>
 
