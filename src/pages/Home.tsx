@@ -44,29 +44,31 @@ function pickEditorialSections(allArticles: ArticleData[], randomize = false): E
     pool = [...pool].sort(() => Math.random() - 0.5);
   }
 
-  // 1. Pick 10 diverse articles for the Top Hero Slider
-  const slider: ArticleData[] = [];
-  const sliderCats = new Set<string>();
+  // 1. Interleave all image-backed articles by category (round-robin) for the Top Hero Slider
+  const byCategory = new Map<string, ArticleData[]>();
   for (const art of pool) {
     const { category } = getArticleCategory(art);
-    if (!sliderCats.has(category.id)) {
-      sliderCats.add(category.id);
-      slider.push(art);
-      if (slider.length >= 10) break;
-    }
+    const list = byCategory.get(category.id) || [];
+    list.push(art);
+    byCategory.set(category.id, list);
   }
-  if (slider.length < 10) {
-    for (const art of pool) {
-      if (!slider.some((s) => s.slug === art.slug)) {
-        slider.push(art);
-        if (slider.length >= 10) break;
+  const slider: ArticleData[] = [];
+  const buckets = [...byCategory.values()];
+  let added = true;
+  while (added) {
+    added = false;
+    for (const bucket of buckets) {
+      const next = bucket.shift();
+      if (next) {
+        slider.push(next);
+        added = true;
       }
     }
   }
 
-  // 2. Remaining pool strictly excluding slider articles
-  const sliderSlugs = new Set(slider.map((s) => s.slug));
-  const nonSliderPool = pool.filter((a) => !sliderSlugs.has(a.slug));
+  // 2. Remaining pool excluding the first 5 slider articles for hero & secondary diversity
+  const leadSliderSlugs = new Set(slider.slice(0, 5).map((s) => s.slug));
+  const nonSliderPool = pool.filter((a) => !leadSliderSlugs.has(a.slug));
 
   // 3. Pick Monograph of the Month (Hero)
   const hero = nonSliderPool[0] || allArticles[0];

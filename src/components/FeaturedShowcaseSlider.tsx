@@ -25,28 +25,27 @@ export function FeaturedShowcaseSlider({
   const { t, localePath, language } = useLanguage();
   const isRtl = language.dir === 'rtl';
 
-  // Select up to 10 primary editorial articles for the showcase carousel with diverse categories
+  // Interleave all image-backed articles by category (round-robin) so every slide feels fresh
   const showcaseArticles = useMemo(() => {
-    if (articles.length > 0 && articles.length <= 10) {
-      return articles.filter((a) => Boolean(a.image));
-    }
     const list = articles.filter((a) => Boolean(a.image));
-    const selected: ArticleData[] = [];
-    const seenCategories = new Set<string>();
-
+    const byCategory = new Map<string, ArticleData[]>();
     for (const art of list) {
       const { category } = getArticleCategory(art);
-      if (!seenCategories.has(category.id)) {
-        seenCategories.add(category.id);
-        selected.push(art);
-        if (selected.length >= 10) break;
-      }
+      const bucket = byCategory.get(category.id) || [];
+      bucket.push(art);
+      byCategory.set(category.id, bucket);
     }
-    if (selected.length < 10) {
-      for (const art of list) {
-        if (!selected.some((s) => s.slug === art.slug)) {
-          selected.push(art);
-          if (selected.length >= 10) break;
+
+    const selected: ArticleData[] = [];
+    const buckets = [...byCategory.values()];
+    let added = true;
+    while (added) {
+      added = false;
+      for (const bucket of buckets) {
+        const next = bucket.shift();
+        if (next) {
+          selected.push(next);
+          added = true;
         }
       }
     }
