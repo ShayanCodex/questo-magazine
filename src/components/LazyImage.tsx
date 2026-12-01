@@ -25,11 +25,11 @@ export function LazyImage({
   ...props
 }: LazyImageProps) {
   const isEager = priority || loading === 'eager';
-  const desiredWidth = targetWidth ?? (isEager ? 1080 : 640);
+  const desiredWidth = targetWidth ?? (isEager ? 800 : 480);
   const optimizedSrc = optimizeImageUrl(src, desiredWidth);
 
   const [activeSrc, setActiveSrc] = useState(optimizedSrc);
-  const [loaded, setLoaded] = useState(isEager);
+  const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
   const [inView, setInView] = useState(isEager);
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -76,7 +76,7 @@ export function LazyImage({
         }
       },
       {
-        rootMargin: '600px 0px',
+        rootMargin: '1000px 0px',
         threshold: 0.01,
       }
     );
@@ -110,12 +110,14 @@ export function LazyImage({
       className={cn('relative w-full h-full overflow-hidden bg-editorial-surface-subtle', wrapperClassName)}
       style={aspectRatio ? { aspectRatio } : undefined}
     >
-      {/* Lightweight skeleton shimmer while downloading */}
-      {!loaded && !isEager && (
+      {/* Lightweight spinner loader while downloading */}
+      {!loaded && (
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-editorial-surface-hover animate-pulse z-10 pointer-events-none"
-        />
+          className="absolute inset-0 bg-editorial-surface-subtle/80 flex items-center justify-center z-10 pointer-events-none"
+        >
+          <span className="h-5 w-5 rounded-full border-2 border-editorial-border border-t-editorial-text animate-spin" />
+        </div>
       )}
 
       {inView && (
