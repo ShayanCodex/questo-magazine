@@ -633,6 +633,15 @@ Sitemap: ${cleanUrl(baseUrl, 'sitemap.xml')}
     console.log('✓ Generated neutral SPA fallback shell: dist/200.html');
   }
 
+  // 7b. Generate build version manifest for automatic client-side update polling
+  const buildVersion = String(Date.now());
+  fs.writeFileSync(
+    path.join(distDir, 'version.json'),
+    JSON.stringify({ version: buildVersion }),
+    'utf8'
+  );
+  console.log(`✓ Generated build version manifest: dist/version.json (${buildVersion})`);
+
   // 8. Ensure Cloudflare Pages static manifests are copied into dist/
   const cfFiles = ['_headers', '_redirects', '_routes.json'];
   for (const cf of cfFiles) {

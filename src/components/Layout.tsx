@@ -169,6 +169,56 @@ export function Layout({ tags = [], searchIndex = [] }: LayoutProps) {
     };
   }, [langDropdownOpen]);
 
+  // Poll /version.json in production so stale tabs auto-reload on new deploys
+  useEffect(() => {
+    if (!import.meta.env.PROD || typeof window === 'undefined') return;
+
+    let initialVersion: string | null = null;
+    let cancelled = false;
+
+    const checkVersion = async () => {
+      if (cancelled || !navigator.onLine) return;
+      try {
+        const res = await fetch(`/version.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = (await res.json()) as { version?: string };
+        if (!data?.version) return;
+
+        if (!initialVersion) {
+          initialVersion = data.version;
+          return;
+        }
+
+        if (data.version !== initialVersion) {
+          try {
+            if (sessionStorage.getItem('questo_reloaded_version') === data.version) return;
+            sessionStorage.setItem('questo_reloaded_version', data.version);
+          } catch {
+            // Ignore storage errors
+          }
+          window.location.reload();
+        }
+      } catch {
+        // Ignore transient network errors
+      }
+    };
+
+    checkVersion();
+    const intervalId = window.setInterval(checkVersion, 60_000);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') {
+        checkVersion();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisible);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, []);
+
   return (
     <div className="min-h-screen flex flex-col bg-editorial-bg text-editorial-text selection:bg-editorial-text selection:text-editorial-bg">
       {/* GoatCounter SPA Analytics Tracker for Route Transitions */}
